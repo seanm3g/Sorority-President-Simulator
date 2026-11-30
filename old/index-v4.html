@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan It, Babe</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--line:#dadce0;--txt:#3c4043;--sub:#70757a;--blue:#1a73e8;--bg:#fff;--soft:#f1f3f4;--gold:#f9ab00;--red:#d93025;--green:#188038;--RH:34px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Roboto,Arial,sans-serif;color:var(--txt);background:var(--bg);overflow:hidden;user-select:none}
+button{font-family:inherit;cursor:pointer}
+#app{display:flex;flex-direction:column;height:100vh}
+/* top bar */
+#top{height:60px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);flex:none}
+.logo{display:flex;align-items:center;gap:10px;font-size:20px;color:#5f6368;min-width:200px}
+.logo .ic{width:36px;height:36px;border-radius:6px;border:2px solid var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;color:var(--blue);font-size:14px;line-height:1}
+.logo .ic small{font-size:7px;background:var(--blue);color:#fff;width:100%;text-align:center;padding:1px 0}
+.wk{font-size:20px;color:var(--txt)}
+.nodebadge{font-size:12px;padding:4px 10px;border-radius:12px;background:var(--soft);color:#5f6368;font-weight:500}
+.nodebadge.boss{background:#fce8e6;color:var(--red)}
+.nodebadge.hell{background:#fef7e0;color:#b06000}
+.sp{flex:1}
+.money{font-weight:700;color:var(--green);font-size:15px}
+.relics{display:flex;gap:4px}
+.relic{width:30px;height:30px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:16px;position:relative;cursor:help}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:18px;padding:7px 14px;font-size:13px;color:var(--txt);font-weight:500}
+.tbtn:hover{background:var(--soft)}
+/* main */
+#main{flex:1;display:flex;min-height:0}
+#side{width:262px;flex:none;padding:12px 14px;overflow-y:auto;border-right:1px solid var(--line)}
+#cal{flex:1;display:flex;flex-direction:column;min-width:0}
+#dayhead{display:flex;flex:none;border-bottom:1px solid var(--line);padding-right:8px}
+.gut{width:56px;flex:none}
+.dh{flex:1;text-align:center;padding:6px 0 4px;border-left:1px solid var(--line)}
+.dh .dn{font-size:11px;font-weight:500;color:var(--sub);letter-spacing:.8px}
+.dh .dd{font-size:22px;color:var(--txt);line-height:30px}
+.dh.now .dd{background:var(--blue);color:#fff;border-radius:50%;width:34px;height:34px;display:inline-block;line-height:34px}
+.dh .en{font-size:11px;color:var(--sub);margin-top:2px}
+.dh .en b{color:var(--txt)}
+.dh .en.neg b{color:var(--red)}
+.ebar{height:4px;background:var(--soft);border-radius:2px;margin:3px 12px 0;overflow:hidden}
+.ebar i{display:block;height:100%;background:#fbbc04}
+#gridwrap{flex:1;overflow-y:auto;position:relative}
+#grid{display:flex;position:relative;padding-right:8px}
+.times{width:56px;flex:none}
+.times div{height:var(--RH);font-size:10px;color:var(--sub);text-align:right;padding-right:8px;transform:translateY(-6px)}
+.col{flex:1;position:relative;border-left:1px solid var(--line);height:calc(var(--RH)*16)}
+.col .hl{height:var(--RH);border-bottom:1px solid #ececec}
+.col.past{background:#fafafa}
+/* events */
+.ev{position:absolute;left:3px;right:6px;border-radius:6px;background:var(--c);color:#fff;padding:3px 6px;font-size:11px;line-height:13px;overflow:hidden;cursor:grab;box-shadow:0 1px 2px rgba(0,0,0,.15);transition:transform .15s,box-shadow .15s,opacity .2s;z-index:2}
+.ev:hover{box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.ev .t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px}
+.ev .s{opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .cb{font-weight:700;color:#fff3c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .cl{font-weight:700;color:#ffd7d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .mood{position:absolute;right:3px;top:2px;font-size:11px;background:rgba(255,255,255,.92);color:#333;border-radius:9px;padding:0 4px;line-height:15px;white-space:nowrap}
+.ev.fixed{cursor:default;background:repeating-linear-gradient(135deg,var(--c),var(--c) 7px,color-mix(in srgb,var(--c) 82%,#000) 7px,color-mix(in srgb,var(--c) 82%,#000) 14px)}
+.ev.gold{box-shadow:0 0 0 2px var(--gold),0 0 10px rgba(249,171,0,.7)}
+.ev.red{box-shadow:0 0 0 2px var(--red)}
+.ev.dragging{opacity:.25}
+.ev.firing{transform:scale(1.06);z-index:5}
+.ev.fired{filter:saturate(.55) brightness(1.06)}
+.ev.curse{--c:#5f6368}
+/* threats */
+.thr{position:absolute;left:0;right:0;height:0;border-top:2px dashed var(--red);z-index:4;pointer-events:none}
+.thr .pill{position:absolute;right:4px;top:-11px;background:#fff;border:1.5px solid var(--red);color:var(--red);font-size:10.5px;font-weight:700;border-radius:10px;padding:1px 6px;white-space:nowrap;pointer-events:auto;cursor:help;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.thr.ok{border-top-color:var(--green)}
+.thr.ok .pill{border-color:var(--green);color:var(--green)}
+.thr.boom .pill{animation:boom .5s}
+@keyframes boom{50%{transform:scale(1.5)}}
+/* slots + preview */
+.slot{position:absolute;left:0;width:4px;height:var(--RH);z-index:1;pointer-events:none;border-radius:2px}
+.slot.n{background:#c6dafc}
+.slot.g{background:var(--gold);width:100%;opacity:.28}
+.slot.r{background:#f6aea9;width:4px}
+.pv{position:absolute;left:3px;right:6px;border-radius:6px;border:2px dashed var(--blue);background:rgba(26,115,232,.08);z-index:6;pointer-events:none;font-size:11px;font-weight:700;padding:3px 6px;color:var(--blue)}
+.pv.bad{border-color:var(--red);background:rgba(217,48,37,.08);color:var(--red)}
+.pv.g{border-color:var(--gold);background:rgba(249,171,0,.18);color:#8a5a00}
+#playhead{position:absolute;left:0;right:0;height:2px;background:var(--red);z-index:8;pointer-events:none;display:none}
+#playhead:before{content:'';position:absolute;left:-6px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--red)}
+/* side */
+.av{display:flex;gap:12px;align-items:center;padding:4px 0 12px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.av .face{font-size:40px;position:relative;width:56px;height:56px;border-radius:50%;background:#fce8e6;display:flex;align-items:center;justify-content:center}
+.av .bub{position:absolute;right:-8px;top:-6px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:16px;padding:1px 4px;transition:transform .2s}
+.av .bub.pop{transform:scale(1.5)}
+.av .who{font-size:14px;font-weight:500}
+.av .sub{font-size:12px;color:var(--sub)}
+.sh{font-size:13px;font-weight:500;margin:10px 0 6px;display:flex;justify-content:space-between;align-items:center}
+.sh small{color:var(--sub);font-weight:400}
+.mt{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px}
+.mt .chk{width:16px;height:16px;border-radius:3px;background:var(--mc);flex:none;color:#fff;font-size:10px;text-align:center;line-height:16px}
+.mt .nm{width:72px}
+.mt .bar{flex:1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden;position:relative}
+.mt .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--mc);transition:width .3s}
+.mt .bar u{position:absolute;top:0;bottom:0;border-right:2px solid #202124;opacity:.5}
+.mt .v{width:26px;text-align:right;font-weight:700}
+.mt .fc{width:34px;text-align:right;font-size:11px;color:var(--sub)}
+.mt .fc.dn{color:var(--red)} .mt .fc.up{color:var(--green)}
+.mt.low .v{color:var(--red)}
+.mt.flash .v{animation:boom .4s}
+.tl{font-size:12px;padding:5px 8px;border-radius:6px;background:var(--soft);margin-bottom:5px;display:flex;justify-content:space-between;gap:6px}
+.tl.ok{background:#e6f4ea} .tl.bad{background:#fce8e6}
+.tl .pp{white-space:nowrap;font-weight:500}
+.legend{font-size:11.5px;color:var(--sub);line-height:18px}
+.legend b{color:var(--txt);font-weight:500}
+.hint{font-size:11.5px;color:var(--sub);line-height:16px;background:#e8f0fe;border-radius:8px;padding:8px 10px;margin-top:10px}
+/* hand */
+#handbar{height:204px;flex:none;border-top:1px solid var(--line);display:flex;align-items:stretch;background:#f8f9fa}
+#pile{width:120px;flex:none;padding:12px;font-size:12px;color:var(--sub);display:flex;flex-direction:column;gap:8px;justify-content:center;border-right:1px solid var(--line)}
+#pile button{font-size:12px}
+#hand{flex:1;display:flex;gap:8px;padding:10px;overflow-x:auto;align-items:flex-start}
+#go{width:220px;flex:none;padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:center;border-left:1px solid var(--line)}
+.gobtn{background:var(--blue);color:#fff;border:none;border-radius:22px;padding:13px;font-size:15px;font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.gobtn:hover{background:#1765cc}
+.gobtn:disabled{background:#9aa0a6}
+.warn{font-size:12px;color:var(--red);font-weight:500}
+.fsum{font-size:12px;color:var(--sub);line-height:17px}
+.spd{display:flex;gap:4px}
+.spd button{flex:1;border:1px solid var(--line);background:#fff;border-radius:14px;padding:5px;font-size:12px}
+.spd button.on{background:#e8f0fe;border-color:var(--blue);color:var(--blue)}
+/* cards */
+.card{width:150px;min-width:150px;height:182px;background:#fff;border-radius:10px;border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.12);overflow:hidden;cursor:grab;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s;position:relative}
+.card:hover{transform:translateY(-4px);box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.card .top{background:var(--c);color:#fff;padding:5px 8px;font-size:12px;font-weight:500;line-height:15px;min-height:38px;display:flex;gap:6px;align-items:flex-start}
+.card .top .em{font-size:18px;line-height:20px}
+.card .meta{font-size:11px;color:var(--sub);padding:4px 8px 0;display:flex;justify-content:space-between}
+.card .gn{padding:2px 8px;font-size:12px;font-weight:700}
+.card .rl{padding:1px 8px;font-size:10.5px;line-height:14px;color:var(--txt)}
+.card .rl.g{color:#8a5a00}
+.card .rl.r{color:var(--red)}
+.card .rl.l{color:var(--sub)}
+.card .fl{margin-top:auto;padding:3px 8px 5px;font-size:10px;color:var(--sub);font-style:italic;line-height:12px}
+.card.curse .top{background:#5f6368}
+.card.curse{border-color:#9aa0a6}
+.card .up{position:absolute;right:6px;top:4px;color:#fff3c4;font-weight:700}
+.card.small{transform:none!important;cursor:pointer}
+.card.pick:hover{box-shadow:0 0 0 3px var(--blue)}
+.ghost{position:fixed;z-index:100;pointer-events:none;opacity:.9;transform:rotate(-3deg)}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(32,33,36,.5);display:flex;align-items:center;justify-content:center;z-index:50}
+#modal.hidden{display:none}
+.box{background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);max-width:min(920px,94vw);max-height:90vh;overflow:auto;padding:24px 28px;min-width:380px}
+.box h2{margin:0 0 6px;font-weight:500;font-size:22px}
+.box .lead{color:var(--sub);font-size:14px;margin-bottom:14px;line-height:20px}
+.opts{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+.opt{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;text-align:left;flex:1;min-width:200px;font-size:13px;line-height:18px}
+.opt:hover{border-color:var(--blue);background:#f8fbff}
+.opt b{display:block;font-size:15px;margin-bottom:3px}
+.opt.dis{opacity:.45;pointer-events:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.btn{border:none;background:var(--blue);color:#fff;border-radius:18px;padding:9px 18px;font-size:14px;font-weight:500}
+.btn.g{background:#fff;color:var(--blue);border:1px solid var(--line)}
+.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.rec{font-size:13px;line-height:22px}
+.rec .c{color:#8a5a00;font-weight:500}
+.rec .b{color:var(--red)}
+.rec .o{color:var(--green)}
+/* map */
+.map{display:flex;flex-direction:column-reverse;gap:6px;margin:8px 0}
+.mrow{display:flex;align-items:center;gap:10px}
+.mrow .wl{width:70px;font-size:12px;color:var(--sub);text-align:right}
+.mrow .ns{flex:1;display:flex;gap:10px;justify-content:center}
+.node{border:2px solid var(--line);background:#fff;border-radius:22px;padding:6px 12px;font-size:13px;display:flex;gap:6px;align-items:center;opacity:.55}
+.node.avail{opacity:1;border-color:var(--blue);animation:pulse 1.4s infinite}
+.node.avail:hover{background:#e8f0fe}
+.node.taken{opacity:1;background:#e8f0fe;border-color:var(--blue);font-weight:500}
+.node.boss{border-color:var(--red)}
+.mrow.cur .wl{color:var(--blue);font-weight:700}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(26,115,232,.15)}}
+.shopgrid{display:flex;gap:12px;flex-wrap:wrap}
+.price{text-align:center;font-weight:700;color:var(--green);font-size:13px;margin-top:4px}
+.price.no{color:var(--red)}
+.relbox{border:1px solid var(--line);border-radius:12px;padding:10px;width:200px;font-size:13px;cursor:pointer;background:#fff}
+.relbox:hover{border-color:var(--blue)}
+.relbox .re{font-size:28px}
+.relbox.no{opacity:.45;pointer-events:none}
+.recipes{columns:2;font-size:13px;line-height:22px}
+.recipes div{break-inside:avoid}
+.recipes .un{color:#9aa0a6}
+/* toasts & floats */
+#toasts{position:fixed;left:50%;bottom:215px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:60;pointer-events:none}
+.toast{background:#323232;color:#fff;padding:9px 16px;border-radius:8px;font-size:13.5px;box-shadow:0 3px 10px rgba(0,0,0,.3);animation:tin .25s;max-width:520px;text-align:center}
+.toast.gold{background:#8a5a00}
+.toast.bad{background:#a50e0e}
+.toast.good{background:#137333}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+.float{position:fixed;z-index:70;pointer-events:none;font-weight:700;font-size:14px;text-shadow:0 1px 0 #fff,0 0 4px #fff;animation:fup 1.3s forwards;white-space:nowrap}
+@keyframes fup{to{transform:translateY(-42px);opacity:0}}
+.majors .opt{min-width:240px}
+.lock{color:var(--sub);font-size:12px}
+kbd{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12px}
+/* v4 */
+.lvc{font-size:10px;font-weight:700;color:var(--mc);border:1px solid var(--mc);border-radius:8px;padding:0 4px;position:relative;overflow:hidden;white-space:nowrap;line-height:14px;width:38px;text-align:center}
+.lvc i{position:absolute;left:0;bottom:0;height:2px;background:var(--mc)}
+.lvc b{color:var(--green)}
+.mt .nm{width:68px}
+.cats{font-size:10px;letter-spacing:-1px;margin-top:1px;line-height:12px}
+.cats span{opacity:.2;filter:grayscale(1)}
+.cats span.on{opacity:1;filter:none}
+.cats b{margin-left:2px}
+/* v3 */
+.ev.inv{border:2px dashed rgba(255,255,255,.85)}
+.ev.fixed,.ev.inv{cursor:pointer}
+.ev.dim,.thr.dim{opacity:.18}
+.ev.lane0{right:calc(50% + 1px)}
+.ev.lane1{left:calc(50% + 1px)}
+.ev .mt2{font-weight:700;color:#e8d5ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.locked{cursor:default}
+.ev.broke{outline:2px solid var(--red)}
+.slot.p{background:#a142f4;width:100%;opacity:.18}
+.pv.p{border-color:#a142f4;background:rgba(161,66,244,.12);color:#7627bb}
+.card.new{animation:dealin .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes dealin{from{transform:translateY(60px) rotate(6deg);opacity:0}}
+.card .tmp{position:absolute;right:6px;bottom:4px;font-size:10px;color:#b06000;font-weight:700;font-style:normal}
+.card .pay{color:var(--red)}
+.card.play{cursor:default}
+#pile .pb{border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 6px;text-align:left;line-height:14px}
+#pile .pb:hover{background:#e8f0fe;border-color:var(--blue)}
+#pile .pb:disabled{opacity:.45;cursor:default;background:#fff;border-color:var(--line)}
+#pile .pc{cursor:pointer;border-radius:6px;padding:1px 3px}
+#pile .pc:hover{background:#e8f0fe}
+.mt{cursor:pointer;border-radius:6px}
+.mt:hover{background:var(--soft)}
+.mt.off .chk{background:#fff;border:2px solid var(--mc);color:transparent}
+.mt.off .nm{color:var(--sub)}
+.tl{cursor:pointer}
+.tl:hover{outline:1px solid var(--line)}
+.tl.done{opacity:.6}
+.money,.nodebadge,.relics .relic{cursor:pointer}
+.money:hover,.nodebadge:hover{text-decoration:underline}
+.relic:hover{background:#e8f0fe}
+.dh.past .dd{color:#9aa0a6}
+.pairs{font-size:12.5px;line-height:20px;columns:2}
+.daybanner{font-size:12px;color:var(--blue);font-weight:500}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top"></header>
+  <div id="main">
+    <aside id="side"></aside>
+    <section id="cal">
+      <div id="dayhead"></div>
+      <div id="gridwrap"><div id="grid"></div></div>
+    </section>
+  </div>
+  <footer id="handbar"><div id="pile"></div><div id="hand"></div><div id="go"></div></footer>
+</div>
+<div id="modal" class="hidden"><div class="box" id="mbox"></div></div>
+<div id="toasts"></div>
+<script>
+'use strict';
+/* ================= constants ================= */
+let RH=34;
+function fitRH(){const w=document.getElementById('gridwrap');if(!w)return;RH=Math.max(34,Math.floor(w.clientHeight/(H1-H0)));document.documentElement.style.setProperty('--RH',RH+'px');}
+const H0=8,H1=24,WEEKS=12,HAND=6,DAYDRAW=3,ENERGY=10;
+const DAYN=['MON','TUE','WED','THU','FRI','SAT','SUN'];
+const DAYL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const MET=['C','P','S','B','H'];
+const MINFO={C:{n:'Class',c:'#039be5',e:'📚'},P:{n:'President',c:'#8e24aa',e:'👑'},S:{n:'Social',c:'#f4511e',e:'👯'},B:{n:'Boyfriend',c:'#d81b60',e:'💕'},H:{n:'Health',c:'#0b8043',e:'🌿'}};
+const TAGM={study:'C',chap:'P',social:'S',bf:'B',self:'H'};
+const MTAG={C:'study',P:'chap',S:'social',B:'bf',H:'self'};
+const TAGE={study:'📚',chap:'👑',social:'👯',bf:'💕',self:'🌿'};
+const MOODS={wired:{e:'⚡',n:'Wired'},fried:{e:'😵',n:'Fried'},glow:{e:'💪',n:'Glowing'},smitten:{e:'🥰',n:'Smitten'},stressed:{e:'😤',n:'Stressed'},chill:{e:'😌',n:'Chill'},hungover:{e:'🤢',n:'Hungover'}};
+const DEATH={C:'Academic probation. Your dad found out from the portal.',P:'Impeached at chapter. Kaylee read the motion out loud.',S:'The group chat made a new group chat. Without you.',B:'Brayden "needs space." He posted a girl from Kappa within the hour.',H:'Mono. Your mom drove up. You\'re going home.'};
+
+/* ================= multitasking =================
+   Drop a card on top of an event to double-book it. Max 2 things at once.
+   🔗 pairs: m>1 = both events get the bonus, m<1 = both suffer. x = can't. */
+const PAIRS={
+ 'bf+bf':{x:'Two dates at once? Bold.'},'study+study':{x:"You can't be in two classes at once."},'bf+chap':{x:'Brayden at chapter? Absolutely not.'},
+ 'bf+self':{n:'Couples Workout',m:1.25},'bf+social':{n:'Plus-One',m:1.25},'bf+study':{n:'Study Date',m:1.25},
+ 'chap+social':{n:'Recruitment Vibes',m:1.25},'self+social':{n:'Hot Girl Walk Club',m:1.25},'social+social':{n:'Party Hop',m:1.25},'social+study':{n:'Study Buddies',m:1.25},
+ 'chap+chap':{n:'Two Zoom Tabs',m:.75},'chap+self':{n:'Walking Meeting',m:.75},'chap+study':{n:'Minutes in Lecture',m:.75},'self+self':{n:'Self-Care Stack',m:.75},'self+study':{n:'Treadmill Flashcards',m:.75},
+};
+function pairOf(a,b){
+ if(a.port||b.port)return {n:'On the Side',m:1};
+ if(a.curse||b.curse||!a.tags.length||!b.tags.length)return {x:(a.curse||!a.tags.length?a:b).n+' needs your full attention.'};
+ let best=null,blk=null;
+ for(const s of a.tags)for(const t of b.tags){const p=PAIRS[[s,t].sort().join('+')];if(!p)continue;if(p.x){blk=blk||p;continue;}if(!best||p.m>best.m)best=p;}
+ return best||blk||{n:'Multitasking',m:.75};
+}
+
+/* ================= cards =================
+   money: +income / −cost (if you can't afford it when it happens, the card is declined and does nothing)
+   port: portable, can be stacked on anything. spawn: adds this-week-only cards to your hand when it happens. draw: draws from your deck. */
+const CARDS={};
+[
+// --- core ---
+{id:'coffee',n:'Iced Coffee Run',e:'☕',tags:[],dur:1,cost:-3,gain:{S:2},money:-5,port:1,draw:1,leaves:'wired',rar:0,col:'#795548',f:'+3 energy, draw a card. Portable: stack it on anything.'},
+{id:'lib',habit:1,n:'Library Grind',e:'📚',tags:['study'],dur:2,cost:3,gain:{C:11},needs:{wired:'Caffeinated Cram'},clash:['hungover','smitten'],leaves:'fried',rar:0,f:'Third floor. Silent section. Phone face-down.'},
+{id:'office',n:'Office Hours',e:'🙋',tags:['study'],dur:1,cost:2,gain:{C:6},pip:1,needs:{wired:"Teacher's Pet",stressed:'Panic Questions'},clash:['hungover'],rar:0,f:'Counts as 2 📚 prep. The prof knows your name now.'},
+{id:'group',n:'Study Group',e:'👩‍💻',tags:['study','social'],dur:2,cost:2,gain:{C:6,S:5},needs:{chill:'Productive Hang'},clash:['hungover'],leaves:'fried',rar:1,f:'40% studying, 60% gossip.'},
+{id:'gym',habit:1,n:'Hot Girl Gym',e:'🏋️',tags:['self'],dur:1,cost:2,gain:{H:9},needs:{fried:'Sweat It Out',stressed:'Rage Lift'},clash:['hungover'],leaves:'glow',rar:0,f:'Mirror selfie is part of the workout.'},
+{id:'yoga',n:'Hot Yoga',e:'🧘',tags:['self'],dur:1,cost:1,gain:{H:7},money:-6,needs:{fried:'Decompress',stressed:'Namaste Away',hungover:'Sweat Out the Shots'},leaves:'chill',rar:0,f:'105°F. Drop-in class is $6.'},
+{id:'date',n:'Date Night',e:'💕',tags:['bf'],dur:2,cost:2,gain:{B:13},money:-12,win:[17,24],spawn:['facetime'],needs:{glow:'Glow-Up Date',chill:'Easy Evening'},clash:['stressed','fried'],leaves:'smitten',rar:0,f:'Chili\'s again. You split it. Adds a goodnight FaceTime.'},
+{id:'facetime',habit:1,n:'FaceTime Brayden',e:'📱',tags:['bf'],dur:1,cost:1,gain:{B:6},port:1,needs:{smitten:'Still Giggling',stressed:'Vent to Bae'},rar:0,f:'Portable. He\'s playing Warzone the whole time.'},
+{id:'girls',n:"Girls' Night",e:'👯',tags:['social'],dur:3,cost:3,gain:{S:14},money:-6,draw:1,win:[18,24],needs:{stressed:'Vent Sesh',smitten:'Spill the Tea'},leaves:'chill',rar:0,f:'Wine split six ways. Draw a card (somebody has news).'},
+{id:'party',n:'Frat Party',e:'🍾',tags:['social'],dur:3,cost:3,gain:{S:13},money:-5,win:[20,24],spawn:['brunch'],needs:{chill:'Main Character',glow:'Hot Girl Entrance'},clash:['fried'],leaves:'hungover',rar:0,f:'$5 Uber. Adds a recap brunch. 🤢 until noon tomorrow.'},
+{id:'brunch',n:'Bottomless Brunch',e:'🥞',tags:['social'],dur:2,cost:1,gain:{S:8,H:2},money:-10,win:[9,15],needs:{hungover:'Recap Brunch'},leaves:'chill',rar:0,f:'$10 mimosas cure everything. Science.'},
+{id:'exec',n:'Exec Prep Session',e:'📋',tags:['chap'],dur:1,cost:2,gain:{P:8},needs:{wired:'Boss Mode'},clash:['hungover'],leaves:'stressed',rar:0,f:'Someone motions to "table it." Again.'},
+{id:'emails',habit:1,n:'Chapter Emails',e:'📧',tags:['chap'],dur:1,cost:1,gain:{P:5},port:1,needs:{chill:'Inbox Zero'},rar:0,f:'Portable. "Per my last email..."'},
+{id:'rushws',n:'Rush Workshop',e:'📣',tags:['chap'],dur:2,cost:3,gain:{P:11,S:3},spawn:['biglittle'],needs:{glow:'Recruitment Queen',wired:'Hype Machine'},clash:['hungover','fried'],leaves:'stressed',rar:1,f:'Teaching 40 girls to clap in unison.'},
+{id:'nightin',n:'Night In w/ Brayden',e:'🛋️',tags:['bf'],dur:2,cost:1,gain:{B:9,H:3},win:[18,24],needs:{stressed:'Comfort Movie',fried:'Brain Off'},leaves:'chill',rar:0,f:'Free. You watch The Office. Again.'},
+{id:'nap',n:'Power Nap',e:'😴',tags:['self'],dur:1,cost:-4,gain:{H:4},needs:{fried:'Recharge',hungover:'Sleep It Off'},leaves:'none',rar:1,f:'+4 energy. Resets your mood.'},
+{id:'mask',habit:1,n:'Face Mask & Journal',e:'🧖',tags:['self'],dur:1,cost:1,gain:{H:5},needs:{smitten:'Dear Diary',stressed:'Self-Care Spiral'},leaves:'chill',rar:1,f:'Gratitude list: 1. Brayden 2. Iced coffee 3. ...'},
+{id:'shift',n:'Pick Up a Shift',e:'💼',tags:[],dur:3,cost:3,gain:{H:-2},money:20,leaves:'fried',col:'#616161',rar:1,f:'+$20. The employee discount is the real paycheck.'},
+{id:'allnight',n:'All-Nighter',e:'🌙',tags:['study'],dur:3,cost:4,gain:{C:18,H:-6},win:[21,24],needs:{wired:'Red Bull Prophecy'},leaves:'fried',allnighter:true,rar:1,f:'You wake up 😵 Fried tomorrow.'},
+{id:'tabling',n:'Philanthropy Tabling',e:'🎗️',tags:['chap','social'],dur:2,cost:2,gain:{P:7,S:4},needs:{glow:'Sunshine Energy'},clash:['hungover'],leaves:'chill',rar:1,f:'Bake sale. You bought most of it.'},
+{id:'double',n:'Double Date w/ Kaylee',e:'👫',tags:['bf','social'],dur:2,cost:2,gain:{B:8,S:8},money:-10,win:[17,24],needs:{smitten:'Squad Goals',glow:'Couples Photo Op'},clash:['stressed'],leaves:'smitten',rar:1,f:'Kaylee\'s boyfriend and Brayden have one shared interest: protein.'},
+{id:'walk',n:'Hot Girl Walk',e:'🚶‍♀️',tags:['self','social'],dur:1,cost:1,gain:{H:5,S:5},needs:{hungover:'Walk of Shame Recap',fried:'Touch Grass'},leaves:'glow',rar:1,f:'3 miles, 4 podcasts, 12 sightings of your ex.'},
+{id:'pregame',n:'Pregame & GRWM',e:'💄',tags:['social'],dur:1,cost:1,gain:{S:5},win:[18,24],needs:{chill:'Get Ready With Me'},leaves:'glow',rar:1,f:'Leaves you 💪 Glowing. Perfect before a party.'},
+{id:'biglittle',n:'Big/Little Coffee',e:'🎀',tags:['chap','social'],dur:1,cost:1,gain:{P:4,S:4},money:-4,needs:{wired:'Bestie Energy'},leaves:'chill',rar:1,f:'You pay. You\'re the big.'},
+{id:'icecream',n:'Ice Cream Crisis Mode',e:'🍦',tags:['social'],dur:1,cost:1,gain:{S:9,H:-1},money:-4,port:1,needs:{stressed:'Emotional Support Pint'},leaves:'chill',rar:2,f:'Portable. Half Baked. Two spoons. No questions.'},
+{id:'flashcard',n:'Flashcards',e:'🗂️',tags:['study'],dur:1,cost:1,gain:{C:5},port:1,needs:{wired:'Quizlet Speedrun',glow:'Big Brain Glow'},rar:1,f:'Portable. At Starbucks. At the gym. At the party.'},
+{id:'spa',n:'Spa Day',e:'💆‍♀️',tags:['self'],dur:3,cost:0,gain:{H:16},money:-25,needs:{stressed:'Total Reset',fried:'Total Reset'},leaves:'chill',rar:2,f:'$25. Dad will see the statement.'},
+{id:'serenade',n:'Get Serenaded',e:'🎸',tags:['bf','chap'],dur:1,cost:1,gain:{B:8,P:4},win:[19,24],needs:{smitten:'Lavalier Moment'},leaves:'smitten',rar:2,f:'His frat brothers sing Wonderwall under the house.'},
+{id:'venmo',n:'Venmo Request Everyone',e:'💸',tags:['chap'],dur:1,cost:1,gain:{P:2},money:15,port:1,leaves:'stressed',rar:1,f:'Portable. +$15. "Reminder: formal deposits!!"'},
+{id:'thrift',n:'Depop Closet Clean-Out',e:'🛍️',tags:['self'],dur:2,cost:1,gain:{H:3},money:22,rar:2,f:'+$22. Somebody paid $40 for a Brandy tank.'},
+// --- structural / scaling ---
+{id:'colorcode',n:'Color-Code Everything',e:'🖍️',tags:['self'],dur:1,cost:1,gain:{H:2},scale:{by:'distinct',k:'H',amt:3},leaves:'chill',rar:1,f:'+3 🌿 per category you already did today.'},
+{id:'gcblast',n:'Group Chat Blast',e:'💬',tags:['social'],dur:1,cost:1,gain:{S:2},port:1,scale:{by:'tagWeek',tag:'social',k:'S',amt:1},rar:1,f:'Portable. +1 👯 per 👯 event so far this week.'},
+{id:'powerhour',n:'Power Hour',e:'⏱️',tags:['chap'],dur:1,cost:1,gain:{P:6},scale:{by:'dbl',mult:2},leaves:'wired',rar:1,f:'×2 if double-booked.'},
+{id:'lockin',n:'Lock-In Mode',e:'🔒',tags:['study'],dur:2,cost:2,gain:{C:6},scale:{by:'streak',k:'C',amt:5},leaves:'fried',rar:1,f:'+5 📚 per 🔥 streak step.'},
+{id:'bestieday',n:'Bestie Day',e:'🫶',tags:['social','self','bf'],dur:3,cost:2,gain:{S:5,H:5,B:5},money:-10,win:[10,22],leaves:'glow',rar:2,f:'Checks three boxes. Brayden shows up for the second half.'},
+{id:'branddeal',n:'Brand Deal',e:'📸',tags:['social'],dur:1,cost:1,gain:{S:3},port:1,scale:{by:'level',tag:'social',money:6},rar:2,f:'Portable. +$6 per 👯 Social level.'},
+{id:'mentor',n:'Mentor a New Member',e:'🧑‍🎓',tags:['chap','study'],dur:1,cost:1,gain:{P:4,C:4},leaves:'chill',rar:1,f:'Checks two boxes. She calls you "mother."'},
+{id:'pilatesbf',n:'Reformer w/ Brayden',e:'🤸',tags:['bf','self'],dur:1,cost:2,gain:{B:5,H:5},money:-8,leaves:'glow',rar:1,f:'Checks two boxes. He is not flexible.'},
+{id:'debrief',n:'Debrief Over Boba',e:'🧋',tags:['social','chap'],dur:1,cost:1,gain:{S:4,P:4},money:-5,needs:{stressed:'Trauma Dump'},leaves:'chill',rar:1,f:'Checks two boxes. Taro, 50% sugar.'},
+{id:'routine',n:'Morning Routine',e:'🪥',tags:['self'],dur:1,cost:-1,gain:{H:4},win:[8,10],scale:{by:'level',tag:'self',k:'H',amt:2},leaves:'glow',rar:1,f:'+1 ⚡. +2 🌿 per 🌿 Health level. 8–10am only.'},
+// --- story arcs (retained until played, exhaust) ---
+{id:'par1',n:'① "Sure, I\'ll Meet Them"',e:'🙂',tags:['bf'],dur:1,cost:1,gain:{B:4},arc:'parents',step:1,rar:9,f:'Story 1/3: Meet His Parents. Play the steps in order.'},
+{id:'par2',n:'② Buy a Cardigan',e:'🧶',tags:['social'],dur:1,cost:1,gain:{S:2},money:-8,arc:'parents',step:2,rar:9,f:'Story 2/3. J.Crew. Beige. You hate it.'},
+{id:'par3',n:'③ Dinner w/ His Parents',e:'🍷',tags:['bf'],dur:2,cost:3,gain:{B:6},win:[17,24],finale:{B:24,H:3},fail:{B:-12},needs:{glow:'Daughter-in-Law Energy'},arc:'parents',step:3,leaves:'stressed',rar:9,f:'Story 3/3. +24 💕 if ① and ② came first. Awkward disaster if not.'},
+{id:'gal1',n:'① Book the Venue',e:'🏛️',tags:['chap'],dur:1,cost:1,gain:{P:4},money:-10,arc:'gala',step:1,rar:9,f:'Story 1/3: Philanthropy Gala. Deposit is $10.'},
+{id:'gal2',n:'② Recruit Volunteers',e:'📝',tags:['chap','social'],dur:2,cost:2,gain:{P:4,S:3},arc:'gala',step:2,rar:9,f:'Story 2/3. Sign-up sheet. Bribery. Cookies.'},
+{id:'gal3',n:'③ The Gala',e:'🥂',tags:['chap','social'],dur:3,cost:3,gain:{P:6,S:4},money:30,win:[18,24],finale:{P:26,S:8},fail:{P:-12},needs:{glow:'Speech of the Year'},arc:'gala',step:3,leaves:'smitten',rar:9,f:'Story 3/3. +26 👑 and +$30 raised if ① and ② came first.'},
+// --- curses ---
+{id:'groupproj',n:'Group Project Meeting',e:'🙄',tags:[],dur:2,cost:3,gain:{C:2},curse:true,ignore:{C:-7},leaves:'stressed',rar:8,f:'Curse. If not scheduled by Sunday: −7 📚.'},
+{id:'drama',n:'Drama w/ Kaylee',e:'🎭',tags:[],dur:1,cost:2,gain:{S:-2},curse:true,ignore:{S:-8},leaves:'stressed',rar:8,f:'Curse. If not scheduled by Sunday: −8 👯. She\'s "not mad."'},
+{id:'ticket',n:'Parking Ticket Appeal',e:'🅿️',tags:[],dur:1,cost:1,gain:{},curse:true,ignore:{$:-15},leaves:'stressed',rar:8,f:'Curse. If not scheduled by Sunday: −$15.'},
+{id:'mandatory',n:'Mandatory Fun (Nationals)',e:'🎉',tags:[],dur:2,cost:2,gain:{P:1},curse:true,ignore:{P:-8},leaves:'stressed',rar:8,f:'Curse. If not scheduled by Sunday: −8 👑.'},
+{id:'guilt',n:"Mom's Guilt-Trip Call",e:'☎️',tags:[],dur:1,cost:1,gain:{H:-1},curse:true,ignore:{H:-6},leaves:'stressed',rar:8,f:'Curse. If not scheduled by Sunday: −6 🌿.'},
+].forEach(c=>CARDS[c.id]=c);
+
+/* fixed (auto-scheduled) events. skip = penalty to skip it (no skip = locked 📌). */
+const FIX={
+ lec:{id:'lec',n:'Bio 101 Lecture',e:'🧬',tags:['study'],dur:1,cost:1,gain:{C:2},spawn:['flashcard'],skip:{C:-4},clash:['hungover'],who:'Prof. Hall',f:'Hand-outs become 🗂️ Flashcards.'},
+ econ:{id:'econ',n:'ECON 201',e:'💹',tags:['study'],dur:1,cost:1,gain:{C:2},skip:{C:-4},clash:['hungover'],who:'Prof. Bauer',f:'Intro to Money (ironic).'},
+ sem:{id:'sem',n:'Stats Seminar',e:'📊',tags:['study'],dur:1,cost:1,gain:{C:2},spawn:['office'],skip:{C:-4},needs:{wired:'Front Row Energy'},clash:['hungover'],who:'Prof. Ruiz',f:'Ruiz offers 🙋 Office Hours afterward.'},
+ eng:{id:'eng',n:'English Seminar',e:'📖',tags:['study'],dur:1,cost:1,gain:{C:2},skip:{C:-4},needs:{chill:'Close Reading'},who:'Dr. Okafor',f:'Nobody did the reading.'},
+ lab:{id:'lab',n:'Bio Lab',e:'🔬',tags:['study'],dur:3,cost:2,gain:{C:4},skip:{C:-7},clash:['hungover'],leaves:'fried',who:'TA Derek',f:'3 hours. One frog.'},
+ dinner:{id:'dinner',n:'Chapter Dinner',e:'🍽️',tags:['chap','social'],dur:1,cost:-1,gain:{P:1,S:2},skip:{S:-3},leaves:'chill',who:'House chef',f:'+1 energy. Taco Tuesday every day.'},
+ execb:{id:'execb',n:'Exec Board',e:'📋',tags:['chap'],dur:1,cost:1,gain:{P:4},spawn:['emails'],needs:{wired:'Gavel Energy'},clash:['hungover'],leaves:'stressed',who:'Your VP',f:'Generates 📧 Chapter Emails.'},
+ chm:{id:'chm',n:'Chapter Meeting',e:'🏛️',tags:['chap'],dur:1,cost:1,gain:{P:5},draw:2,needs:{wired:'Gavel Energy',chill:'Calm Leadership'},clash:['hungover'],leaves:'stressed',who:'Nationals HQ',f:'Draw 2: everybody has an announcement.'},
+ shiftF:{id:'shiftF',n:'Shift at Lululemon',e:'🛍️',tags:[],dur:4,cost:2,gain:{H:-1},money:25,skip:{$:0},leaves:'fried',col:'#616161',who:'Store manager',f:'+$25. Skip it and you just don\'t get paid.'},
+ imural:{id:'imural',n:"Brayden's Intramural Game",e:'🏀',tags:['bf','social'],dur:2,cost:1,gain:{B:4,S:2},skip:{B:-5},leaves:'smitten',who:'Brayden',f:'Bring a sign. He checks.'},
+ rushr:{id:'rushr',n:'Rush Round',e:'📣',tags:['chap'],dur:2,cost:2,gain:{P:5},needs:{glow:'Recruitment Smile'},clash:['hungover','fried'],leaves:'stressed',who:'Panhellenic'},
+ formal:{id:'formal',n:'Spring Formal',e:'💃',tags:['bf','social'],dur:4,cost:2,gain:{B:8,S:8},needs:{glow:'Belle of the Ball'},leaves:'smitten',who:'Social chair'},
+ lunchb:{id:'lunchb',n:'Lunch w/ Brayden',e:'🌯',tags:['bf'],dur:1,cost:0,gain:{B:3},money:-6,skip:{B:-4},leaves:'smitten',who:'Brayden',f:'Chipotle. He forgets his wallet. $6.'},
+ committee:{id:'committee',n:'Standards Committee',e:'⚖️',tags:['chap'],dur:1,cost:1,gain:{P:3},skip:{P:-4},leaves:'stressed',who:'Standards chair',f:'Someone wore letters to a bar.'},
+ studyhall:{id:'studyhall',n:'Chapter Study Hours',e:'🏫',tags:['study','chap'],dur:2,cost:1,gain:{C:3,P:1},skip:{P:-4},needs:{chill:'Lock-In'},who:'Scholarship chair',f:'Nationals tracks your GPA.'},
+ momb:{id:'momb',n:'Brunch w/ Mom',e:'👩‍👧',tags:['self'],dur:2,cost:1,gain:{H:6},needs:{hungover:'Mom Knows'},leaves:'chill',who:'Your mom'},
+};
+/* the weekly template: [fixed id, day, hour] */
+const TEMPLATE=[['lec',0,10],['lec',2,10],['lec',4,10],['econ',0,13],['econ',2,13],['econ',4,13],['lab',1,9],['sem',1,14],['sem',3,14],['eng',1,15],['eng',3,15],
+ ['committee',0,16],['lunchb',4,12],['studyhall',6,13],['dinner',0,18],['dinner',1,18],['dinner',2,18],['dinner',3,18],['execb',2,20],['imural',3,20],['shiftF',5,10],['chm',6,19]];
+/* invites: dashed, show up before & during the week. Decline = pay `skip`. */
+const OBLIG=[
+ {id:'sisbday',n:"Sister's Birthday Dinner",e:'🎂',tags:['social'],dur:2,cost:1,gain:{S:6},money:-8,win:[18,22],needs:{stressed:'Cake Therapy'},leaves:'chill',who:'Kaylee',skip:{S:-6}},
+ {id:'dentist',n:'Dentist',e:'🦷',tags:['self'],dur:1,cost:1,gain:{H:3},win:[9,17],leaves:'stressed',who:'Your mom',skip:{H:-4}},
+ {id:'natcall',n:'Call w/ Nationals',e:'📞',tags:['chap'],dur:1,cost:1,gain:{P:4},spawn:['emails'],win:[9,17],clash:['hungover'],leaves:'stressed',who:'Nationals HQ',skip:{P:-6}},
+ {id:'lasagna',n:"His Mom's Lasagna Night",e:'🍝',tags:['bf'],dur:2,cost:1,gain:{B:6},win:[18,22],needs:{glow:'Favorite Girlfriend'},clash:['hungover'],leaves:'smitten',who:'Brayden',skip:{B:-6}},
+ {id:'ta',n:'TA Review Section',e:'🧑‍🏫',tags:['study'],dur:1,cost:1,gain:{C:4},win:[9,17],leaves:'fried',who:'Prof. Hall',skip:{C:-3}},
+ {id:'tailgate',n:'Tailgate',e:'🏈',tags:['social'],dur:3,cost:2,gain:{S:8,H:-2},spawn:['nap'],win:[10,15],day:5,leaves:'hungover',who:'Brayden',skip:{S:-4,B:-3}},
+ {id:'pnm',n:'Panhel Meeting',e:'🗳️',tags:['chap'],dur:1,cost:1,gain:{P:4},win:[16,20],needs:{wired:'Robert\'s Rules'},leaves:'stressed',who:'Panhellenic',skip:{P:-5}},
+ {id:'lunchlil',n:'Lunch w/ Your Little',e:'🥗',tags:['chap','social'],dur:1,cost:0,gain:{P:3,S:3},money:-8,win:[11,14],leaves:'chill',who:'Your little',skip:{P:-4}},
+ {id:'pilates',n:"Kaylee's Pilates Class",e:'🤸',tags:['self','social'],dur:1,cost:1,gain:{H:4,S:3},money:-6,win:[8,12],leaves:'glow',who:'Kaylee',skip:{S:-4}},
+ {id:'fivek',n:"His Frat's Charity 5K",e:'🏃‍♀️',tags:['bf','self'],dur:2,cost:2,gain:{B:5,H:5},win:[8,12],leaves:'glow',who:'Brayden',skip:{B:-5}},
+ {id:'advisor',n:'Advisor Meeting',e:'🧾',tags:['study'],dur:1,cost:1,gain:{C:3},win:[9,17],leaves:'stressed',who:'Academic Advising',skip:{C:-4}},
+ {id:'dues',n:'Treasurer Check-In',e:'🧮',tags:['chap'],dur:1,cost:1,gain:{P:3},money:10,win:[12,18],leaves:'stressed',who:'Treasurer',skip:{P:-4},f:'+$10 dues reimbursement.'},
+ {id:'danceathon',n:'Dance Marathon Practice',e:'🕺',tags:['chap','social'],dur:2,cost:2,gain:{P:4,S:4},win:[17,23],leaves:'glow',who:'Philanthropy chair',skip:{P:-4}},
+ {id:'watchp',n:'Watch Party at His Place',e:'📺',tags:['bf','social'],dur:3,cost:1,gain:{B:5,S:4},win:[18,24],leaves:'chill',who:'Brayden',skip:{B:-5}},
+ {id:'composite',n:'Composite Photos',e:'📷',tags:['chap'],dur:1,cost:1,gain:{P:3},money:-10,win:[10,17],needs:{glow:'Picture Day'},leaves:'stressed',who:'Nationals HQ',skip:{P:-6}},
+ {id:'interview',n:'Internship Interview',e:'👔',tags:['study'],dur:1,cost:2,gain:{C:5},win:[9,17],needs:{wired:'Firm Handshake'},leaves:'stressed',who:'Career Center',skip:{C:-5}},
+];
+
+/* threats */
+const THREATS=[
+ {id:'quiz',n:'Pop Quiz',e:'📝',tag:'study',need:2,dmg:12},
+ {id:'paper',n:'Paper Due',e:'📄',tag:'study',need:3,dmg:16},
+ {id:'anniv',n:'Monthiversary',e:'💍',tag:'bf',need:2,dmg:14},
+ {id:'fine',n:'Brayden: "It\'s fine."',e:'😒',tag:'bf',need:2,dmg:12},
+ {id:'bday',n:"Kaylee's Birthday",e:'🎂',tag:'social',need:2,dmg:13},
+ {id:'gc',n:'Group Chat Went Quiet',e:'💬',tag:'social',need:2,dmg:11},
+ {id:'audit',n:'Nationals Audit',e:'🏛️',tag:'chap',need:3,dmg:17},
+ {id:'hearing',n:'Standards Hearing',e:'⚖️',tag:'chap',need:2,dmg:13},
+ {id:'flu',n:'Flu Going Around',e:'🤧',tag:'self',need:2,dmg:14},
+ {id:'burnout',n:'Burnout Warning',e:'🫠',tag:'self',need:3,dmg:16},
+];
+const BOSSES={
+ 4:{n:'Rush Week',e:'📣',intro:'Recruitment. 400 PNMs. One of you.',threats:[{id:'mixer',n:'Recruitment Mixer',e:'🎀',tag:'social',need:3,dmg:18,day:3,hour:19},{id:'bid',n:'Bid Day',e:'📣',tag:'chap',need:4,dmg:26,day:5,hour:12}],fixed:[['rushr',1,18],['rushr',2,18]]},
+ 7:{n:'Midterms',e:'🧪',intro:'Two midterms. Prof. Hall "doesn\'t curve."',threats:[{id:'mid1',n:'Bio Midterm',e:'🧪',tag:'study',need:4,dmg:26,day:2,hour:11},{id:'mid2',n:'Stats Midterm',e:'📊',tag:'study',need:3,dmg:20,day:4,hour:15}]},
+ 10:{n:'Formal',e:'💃',intro:'Formal is Saturday. Brayden hasn\'t bought a tie.',threats:[{id:'dress',n:'Dress Drama',e:'👗',tag:'social',need:3,dmg:18,day:3,hour:12},{id:'formalT',n:'Formal Night',e:'💃',tag:'bf',need:4,dmg:24,day:5,hour:20}],fixed:[['formal',5,20]]},
+ 12:{n:'Finals',e:'🧬',intro:'Finals week. No lectures. No mercy.',noLec:true,threats:[{id:'fin1',n:'Bio Final',e:'🧬',tag:'study',need:5,dmg:30,day:3,hour:10},{id:'brk',n:'Finals Breakdown',e:'😵‍💫',tag:'self',need:3,dmg:20,day:4,hour:20},{id:'fin2',n:'Stats Final',e:'📈',tag:'study',need:4,dmg:24,day:5,hour:12}]},
+};
+
+/* relics */
+const RELICS={
+ flashcards:{n:'Anatomy Flashcards',e:'🗂️',d:'📚 events give +1 extra prep.'},
+ ringlight:{n:'Ring Light',e:'💡',d:'👯 Social gains +25%.'},
+ pearls:{n:"Grandma's Pearls",e:'📿',d:'👑 Chapter events give +3 President.'},
+ stanley:{n:'Stanley Cup',e:'🥤',d:'🤢 Hungover counts as 😌 Chill.'},
+ planner:{n:'Lilly Pulitzer Planner',e:'📓',d:'Draw 1 extra card every morning.'},
+ dadcard:{n:"Dad's Card",e:'💳',d:'Shop prices −30%. +$10 allowance each week.'},
+ hoodie:{n:"Brayden's Hoodie",e:'🧥',d:'💕 Boyfriend drains half as fast.'},
+ icedcoffee:{n:'Iced Coffee Habit',e:'🧋',d:'Events before noon ×1.25. −1 🌿 per day.'},
+ affirm:{n:'Morning Affirmations',e:'✨',d:'First event each day ×1.5.'},
+ scrunchie:{n:'Lucky Scrunchie',e:'🎀',d:'The first threat you fail each week does no damage.'},
+ vision:{n:'Vision Board',e:'🖼️',d:'Cleared threats give +$5 and +4 to that meter.'},
+ airpods:{n:'AirPods Max',e:'🎧',d:'+2 ⚡ energy every day.'},
+ playlist:{n:'Main Character Playlist',e:'🎶',d:'Combos are ×1.75 instead of ×1.5.'},
+ dryshampoo:{n:'Dry Shampoo',e:'🧴',d:'Moods never fade during gaps.'},
+ // structural
+ hotstreak:{n:'Hyperfixation',e:'🔥',d:'🔥 Streaks give +25% per step instead of +15%, up to ×2.'},
+ grind:{n:'Grindset',e:'⛓️',d:'Events at 🔥 streak 2+ give +1 extra prep.'},
+ rounded:{n:'Color-Coded Calendar',e:'🌈',d:'🌈 Well-Rounded days only need 4 categories and give +6 instead of +3.'},
+ twobirds:{n:'Two Birds, One Stone',e:'🐦',d:'Events with 2+ categories ×1.4.'},
+ multi:{n:'Split-Screen Queen',e:'📱',d:'Double-booked events ×1.25 more and refund 1 ⚡.'},
+ tutor:{n:'Private Tutor',e:'🎓',d:'Earn double category XP.'},
+ specialist:{n:'Specialist',e:'🎯',d:'Your highest-XP category gets +1 level.'},
+ treat:{n:'Treat Culture',e:'💅',d:'Events that cost money ×1.5.'},
+ hustle:{n:'Side Hustle',e:'🤑',d:'Events that earn money also give +4 to your lowest meter.'},
+ nightowl:{n:'Night Owl',e:'🦉',d:'Events starting 8pm or later ×1.4.'},
+ notesapp:{n:'Notes App',e:'🧾',d:'Events that add or draw cards give +3 to their categories.'},
+ fomo:{n:'FOMO',e:'⏳',d:'⏳ This-week cards ×1.5.'},
+ overachiever:{n:'Overachiever',e:'💯',d:'Extra credit: points over 100 become $ at 2:1 (instead of 5:1).'},
+ booked:{n:'Booked & Busy',e:'📅',d:'A day with no free hour 9am–9pm gives +5 to every meter.'},
+ boundaries:{n:'Boundaries',e:'🧘',d:'Each free hour 9am–9pm gives +1 🌿 that night.'},
+ flake:{n:'Professional Flake',e:'🫠',d:'Skipping or declining costs $3 instead of meter.'},
+};
+const TH=[0,25,65,130,220],LVM=.15;
+const LVNAME={study:'Tutoring Package',chap:'Leadership Retreat',social:'Etiquette Class',bf:'Couples Counseling',self:'Pilates Membership'};
+const baseLv=x=>TH.filter(h=>(x||0)>=h).length;
+function topTag(xp){let b=null;for(const t in TAGE)if(!b||(xp[t]||0)>(xp[b]||0))b=t;return b;}
+function lvOf(xp,t){return Math.min(6,baseLv(xp[t])+(has('specialist')&&topTag(xp)===t?1:0));}
+const OVR=()=>has('overachiever')?2:5;
+const MAJORS={
+ premed:{n:'Pre-Med',e:'🩺',d:'Class-focused. Starts with 70 📚.',meter:'C',relic:'flashcards',deck:['lib','lib','office','office','coffee','coffee','gym','yoga','date','facetime','girls','brunch','exec','emails']},
+ comms:{n:'Communications',e:'🎤',d:'Social-focused. Starts with 70 👯.',meter:'S',relic:'ringlight',deck:['girls','party','brunch','coffee','coffee','lib','office','date','facetime','double','walk','emails','yoga','pregame']},
+ legacy:{n:'Legacy',e:'👑',d:'Your mom was president too. Starts with 70 👑.',meter:'P',relic:'pearls',deck:['exec','exec','rushws','emails','emails','coffee','coffee','lib','office','date','facetime','girls','yoga','nightin'],unlock:'Reach Week 4 in any run'},
+ undeclared:{n:'Undeclared',e:'🌀',d:'No focus. Every category starts even.',meter:null,relic:'rounded',deck:['coffee','coffee','group','walk','mentor','pilatesbf','tabling','double','yoga','lib','date','girls','emails','colorcode']},
+};
+const NODET={N:{n:'Regular Week',e:'📅'},E:{n:'Hell Week',e:'🔥',d:'+2 threats, harder. Reward: relic.'},R:{n:'Reading Week',e:'🛋️',d:'1 threat. Rest after.'},$:{n:'Target Run',e:'🛍️',d:'Shop after the week.'},M:{n:'Plot Twist',e:'❓',d:'Something happens.'},B:{n:'Boss',e:'👑'}};
+
+/* ================= utils ================= */
+const $=s=>document.querySelector(s);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmtH=h=>{const x=h%24;const ap=x<12?'am':'pm';let y=x%12;if(y===0)y=12;return y+ap;};
+const colOf=df=>df.curse?'#5f6368':(df.col||(df.tags&&df.tags[0]?MINFO[TAGM[df.tags[0]]].c:'#616161'));
+const has=r=>S&&S.relics.includes(r);
+const mE=m=>m?MOODS[m].e:'·';
+let UID=1;
+const mk=(id,up=false)=>({uid:UID++,id,up});
+function gainStr(delta){const out=[];for(const k of ['C','P','S','B','H','$']){if(!delta[k])continue;const v=Math.round(delta[k]);if(!v)continue;out.push(k==='$'?(v>0?'+$'+v:'−$'+(-v)):(v>0?'+':'−')+Math.abs(v)+MINFO[k].e);}return out.join(' ');}
+
+/* meta */
+let META={best:0,runs:0,wins:0,disc:[]};
+try{const m=JSON.parse(localStorage.getItem('pib_meta')||'null');if(m)META=Object.assign(META,m);}catch(e){}
+const saveMeta=()=>{try{localStorage.setItem('pib_meta',JSON.stringify(META));}catch(e){}};
+
+/* audio */
+let AC=null;
+function beep(f,d=.08,type='sine',v=.05){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);const t=AC.currentTime;g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d);}catch(e){}}
+const sfx={place:()=>beep(660,.06),combo:()=>{beep(880,.09,'triangle',.06);setTimeout(()=>beep(1320,.12,'triangle',.06),70)},hit:()=>beep(160,.25,'sawtooth',.05),clear:()=>{beep(700,.08);setTimeout(()=>beep(1050,.1),80)},bad:()=>beep(220,.12,'square',.03)};
+
+/* ================= state ================= */
+let S=null;
+const mkTmp=id=>({uid:UID++,id,up:false,tmp:true});
+const NEWU=new Set();
+let HIDE=new Set();
+function newRun(major){
+ const M=MAJORS[major];
+ S={major,week:1,day:0,meters:{C:60,P:60,S:60,B:60,H:60},money:25,relics:[M.relic],deck:M.deck.map(id=>mk(id)),draw:[],discard:[],hand:[],placed:{},fixed:[],fxi:0,threats:[],arcs:{},map:genMap(),path:[],node:null,phase:'map',run:null,pendingFixed:[],stats:{combos:0,cleared:0,failed:0,multi:0},wk:null,done:{},doneT:{},doneE:{},wlog:[],buys:{}};
+ if(M.meter)S.meters[M.meter]=70;
+ S.xp={study:0,chap:0,social:0,bf:0,self:0};if(M.meter)S.xp[MTAG[M.meter]]=TH[1];S.ovf=0;
+ S.draw=shuffle([...S.deck]);
+ HIDE=new Set();
+ META.runs++;saveMeta();
+ render();showMap();
+}
+function genMap(){
+ const rows=[];
+ for(let w=1;w<=WEEKS;w++){
+  if(BOSSES[w]){rows.push([{type:'B'}]);continue;}
+  if(w===1){rows.push([{type:'N'}]);continue;}
+  if(w===11){rows.push([{type:'R'},{type:'$'},{type:'E'}]);continue;}
+  const pool=['N','N','N','E','R','$','M','M'];const pick=new Set();
+  const n=rint(2,3);while(pick.size<n)pick.add(rnd(pool));
+  rows.push([...pick].map(t=>({type:t})));
+ }
+ return rows;
+}
+const instOf=uid=>S.deck.find(c=>c.uid===uid)||S.hand.find(c=>c.uid===uid);
+var TUNE={drain:10,ramp:.8,mul:{C:1.5,P:1.15,S:1,B:.85,H:.6}};
+const drainPerDay=()=>TUNE.drain+TUNE.ramp*(S.week-1);
+const ovl=(a,b)=>a.day===b.day&&a.start<b.start+b.dur&&b.start<a.start+a.dur;
+
+/* ================= week setup ================= */
+function chooseNode(i){
+ const node=S.map[S.week-1][i];S.node=node;S.path[S.week-1]=i;
+ closeModal();
+ if(node.type==='M'){S.phase='event';showMystery(()=>setupWeek());}
+ else setupWeek();
+}
+function weekDates(){const d0=new Date(2026,7,24+7*(S.week-1));return [...Array(7)].map((_,i)=>new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i));}
+function free(day,start,dur,list){if(start<H0||start+dur>H1)return false;return !list.some(f=>f.day===day&&start<f.start+f.def.dur&&f.start<start+dur);}
+function placeInvite(o,minDay){
+ for(let k=0;k<50;k++){
+  const d=o.day!==undefined?o.day:rint(minDay,6);if(d<minDay)return false;
+  const h=rint(o.win[0],o.win[1]-o.dur);const me={day:d,start:h,dur:o.dur};
+  if(free(d,h,o.dur,S.fixed)&&!weekEvents().some(e=>ovl(e,me))){S.fixed.push({i:S.fxi++,def:o,day:d,start:h,inv:true});return {d,h};}
+ }
+ return false;
+}
+function setupWeek(){
+ const w=S.week,boss=BOSSES[w],t=S.node.type;
+ S.fixed=[];S.placed={};S.fxi=0;
+ const addF=(def,day,start,inv=false)=>S.fixed.push({i:S.fxi++,def,day,start,inv});
+ const bossFx=boss&&boss.fixed?boss.fixed:[];
+ for(const [id,d,h] of TEMPLATE){const def=FIX[id];if(boss&&boss.noLec&&def.tags.includes('study'))continue;
+  if(bossFx.some(([b,bd,bh])=>bd===d&&h<bh+FIX[b].dur&&bh<h+def.dur))continue;
+  if(free(d,h,def.dur,S.fixed))addF(def,d,h);}
+ bossFx.forEach(([id,d,h])=>addF(FIX[id],d,h));
+ S.pendingFixed.forEach(([id,d,h])=>{if(free(d,h,FIX[id].dur,S.fixed))addF(FIX[id],d,h);});S.pendingFixed=[];
+ // invites
+ const nInv=t==='R'?4:Math.min(12,7+Math.floor(w/3)+(t==='E'?2:0));
+ let added=0;for(const o of shuffle([...OBLIG])){if(added>=nInv)break;if(placeInvite(o,0))added++;}
+ // threats
+ const th=[];
+ if(boss)boss.threats.forEach(b=>th.push({...b,uid:'b'+b.id,boss:true}));
+ const cnt=boss?1:(t==='R'?1:2+(w>=5?1:0)+(w>=9?1:0)+(t==='E'?2:0));
+ const pool=shuffle([...THREATS]);
+ for(let k=0;k<cnt;k++){const b=pool[k%pool.length];let day,hour,tries=0;do{day=rint(1,6);hour=rint(10,21);tries++;}while(tries<40&&th.some(x=>x.day===day&&Math.abs(x.hour-hour)<3));
+  th.push({...b,uid:'t'+k,need:b.need+(t==='E'?1:0)+(w>=8&&Math.random()<.5?1:0),dmg:b.dmg+w,day,hour});}
+ S.threats=th.sort((a,b)=>a.day-b.day||a.hour-b.hour);
+ // hand
+ S.hand=S.hand.filter(c=>CARDS[c.id].arc);
+ S.day=0;S.done={};S.doneT={};S.doneE={};S.wlog=[];S.buys={};S.wstart={...S.meters};S.wmoney=S.money;
+ S.wk={pool:{study:0,chap:0,social:0,bf:0,self:0},carry:null,arcs:{...S.arcs},scr:false,xp:{...S.xp},wtc:{}};S.doneDay={};
+ S.interrupt=Math.random()<.7?{...rnd(INTERRUPTS),t:rint(0,5)*24+rint(12,21)}:null;
+ drawCards(HAND+(has('planner')?1:0),true);
+ S.phase='plan';S.run=null;
+ render();
+ if(boss)toast(`${boss.e} BOSS: ${boss.n}. ${boss.intro}`,'bad',5000);
+ else if(w===1)toast('Monday morning. Your week is already full. Drop cards into gaps, or ON TOP of events to double-book them.','',7000);
+}
+function drawCards(n,mark){const got=[];for(let k=0;k<n;k++){if(!S.draw.length){if(!S.discard.length)break;S.draw=shuffle(S.discard);S.discard=[];}const c=S.draw.pop();S.hand.push(c);got.push(c);if(mark)NEWU.add(c.uid);}return got;}
+function addTmp(id){const c=mkTmp(id);S.hand.push(c);NEWU.add(c.uid);return c;}
+
+/* ================= placement ================= */
+function weekEvents(extra){
+ const ev=S.fixed.map(f=>({key:'f'+f.i,def:f.def,day:f.day,start:f.start,dur:f.def.dur,fixed:true,inv:f.inv,fi:f.i}));
+ for(const uid in S.placed){const p=S.placed[uid];const inst=instOf(+uid);if(!inst)continue;ev.push({key:'u'+uid,inst,def:CARDS[inst.id],day:p.day,start:p.start,dur:CARDS[inst.id].dur});}
+ if(extra){const j=ev.findIndex(e=>e.key===extra.key);if(j>=0)ev.splice(j,1);ev.push(extra);}
+ return ev;
+}
+function canPlace(def,day,start,ignoreKey){
+ if(day<S.day)return {ok:false,why:'That day already happened'};
+ if(start<H0||start+def.dur>H1)return {ok:false,why:'Outside waking hours'};
+ if(def.win&&(start<def.win[0]||start+def.dur>def.win[1]))return {ok:false,why:`Only ${fmtH(def.win[0])}–${fmtH(def.win[1])}`};
+ const me={day,start,dur:def.dur};
+ const others=weekEvents().filter(e=>e.key!==ignoreKey&&ovl(e,me));
+ for(let h=start;h<start+def.dur;h++){if(others.filter(e=>e.start<=h&&h<e.start+e.dur).length>=2)return {ok:false,why:'Already double-booked at '+fmtH(h)};}
+ for(const o of others){const p=pairOf(def,o.def);if(p.x)return {ok:false,why:p.x};}
+ return {ok:true};
+}
+
+/* ================= simulation =================
+   Simulates from the start of S.day through Sunday night, starting from S.wk (carried prep, mood, story progress). */
+function simulate(extra){
+ const evs=weekEvents(extra);
+ const part={};for(const e of evs)part[e.key]=[];
+ for(let i=0;i<evs.length;i++)for(let j=i+1;j<evs.length;j++){const a=evs[i],b=evs[j];if(ovl(a,b)){const p=pairOf(a.def,b.def);part[a.key].push({o:b,p});part[b.key].push({o:a,p});}}
+ const m={...S.meters};const tl=[];const info={};const tinfo={};
+ const W=S.wk;const pool={...W.pool};const arcs={...W.arcs};let scr=W.scr,carry=W.carry;const xp={...W.xp},wtc={...W.wtc},grow={};let ovf=S.ovf||0;
+ let money=S.money,death=null;const energyDay={};const snaps={};const dayInfo={};
+ const apply=(delta,t)=>{for(const k in delta){if(k==='$'){money=Math.max(0,money+delta[k]);continue;}const nv=m[k]+delta[k];if(nv>100){ovf+=nv-100;const c=Math.floor(ovf/OVR());ovf-=c*OVR();money+=c;}m[k]=clamp(nv,0,100);if(death===null&&m[k]<=0)death={t,k};}};
+ const D=drainPerDay();
+ for(let d=S.day;d<7;d++){
+  let energy=ENERGY+(has('airpods')?2:0);
+  let mood=carry;const hungUntil=carry==='hungover'?12:0;carry=null;let setHung=false,allN=false,lastEnd=H0,first=true;let streak={};const dayTags=new Set();
+  const items=[...evs.filter(e=>e.day===d).map(e=>({k:'e',t:e.start,o:e.fixed?1:2,e})),...S.threats.filter(x=>x.day===d).map(x=>({k:'t',t:x.hour,o:0,x}))].sort((a,b)=>a.t-b.t||a.o-b.o);
+  for(const it of items){
+   const T=d*24+it.t;
+   if(mood==='hungover'&&hungUntil&&!setHung&&it.t>=hungUntil)mood=null;
+   if(it.k==='t'){
+    const x=it.x,k=TAGM[x.tag];const used=Math.min(pool[x.tag],x.need);pool[x.tag]-=used;
+    const cleared=used>=x.need;let dmg=0,saved=false;const delta={};
+    if(cleared){delta[k]=3+(has('vision')?4:0);delta.$=5+(has('vision')?5:0);}
+    else{dmg=Math.round(x.dmg*(1-used/x.need));if(has('scrunchie')&&!scr){scr=true;saved=true;dmg=0;}if(dmg)delta[k]=-dmg;}
+    tinfo[x.uid]={used,cleared,dmg,saved,day:d};
+    tl.push({t:T,type:'threat',x,used,cleared,dmg,saved,delta});apply(delta,T);continue;
+   }
+   const e=it.e,df=e.def;
+   if(mood&&mood!=='hungover'&&!has('dryshampoo')&&it.t-lastEnd>=3)mood=null;
+   const before=mood;
+   // can't afford it -> bounces
+   if(df.money<0&&money+df.money<0){
+    info[e.key]={day:d,mult:0,broke:true,before,after:mood,delta:{},pips:{},notes:[],energy};
+    tl.push({t:T,type:'event',key:e.key,def:df,...info[e.key]});lastEnd=Math.max(lastEnd,e.start+e.dur);continue;
+   }
+   let md=mood;if(md==='hungover'&&has('stanley'))md='chill';
+   let mult=1,combo=null,clash=null,mt=null;const notes=[],why=[];
+   if(df.needs&&md&&df.needs[md]){const x=has('playlist')?1.75:1.5;mult*=x;combo=df.needs[md];why.push(`✨ ${combo} ×${x}`);}
+   else if(df.clash&&md&&df.clash.includes(md)){mult*=.5;clash=MOODS[md].n;why.push(`✗ ${clash} ×0.5`);}
+   const ps=part[e.key];if(ps.length){let b=null;for(const q of ps)if(!b||q.p.m<b.p.m)b=q;mt={n:b.p.n,m:b.p.m,w:b.o.def};mult*=b.p.m;why.push(`🔗 ${mt.n} ×${mt.m}`);
+    if(has('multi')){mult*=1.25;energy+=1;notes.push('📱');why.push('📱 Split-Screen ×1.25');}}
+   // 🔥 streak: consecutive events sharing a category. Multi-category events keep several streaks alive.
+   let st=0;if(df.tags.length){const ns={};for(const t of df.tags){ns[t]=(streak[t]||0)+1;st=Math.max(st,ns[t]-1);}streak=ns;}
+   if(st){const per=has('hotstreak')?.25:.15,cap=has('hotstreak')?1:.6;const x=+(1+Math.min(st*per,cap)).toFixed(2);mult*=x;notes.push('🔥'+(st+1));why.push(`🔥 ${st+1} in a row ×${x}`);}
+   if(df.tags.length>=2&&has('twobirds')){mult*=1.4;notes.push('🐦');why.push('🐦 Two Birds ×1.4');}
+   if(df.money<0&&has('treat')){mult*=1.5;notes.push('💅');why.push('💅 Treat Culture ×1.5');}
+   if(it.t>=20&&has('nightowl')){mult*=1.4;notes.push('🦉');why.push('🦉 Night Owl ×1.4');}
+   if(e.inst&&e.inst.tmp&&has('fomo')){mult*=1.5;notes.push('⏳');why.push('⏳ FOMO ×1.5');}
+   if(first&&has('affirm')){mult*=1.5;notes.push('✨');why.push('✨ Affirmations ×1.5');}
+   if(it.t<12&&has('icedcoffee')){mult*=1.25;notes.push('🧋');why.push('🧋 Iced Coffee ×1.25');}
+   const extra={};const sc=df.scale;
+   if(sc){if(sc.by==='dbl'){if(mt){mult*=sc.mult;why.push(`⏱️ Double-booked ×${sc.mult}`);}}
+    else{const n=sc.by==='distinct'?dayTags.size:sc.by==='tagWeek'?(wtc[sc.tag]||0):sc.by==='streak'?st:sc.by==='level'?lvOf(xp,sc.tag):0;
+     if(sc.k)extra[sc.k]=n*sc.amt;if(sc.money)extra.$=n*sc.money;if(n)why.push(`📈 ${n}× ${sc.k?'+'+sc.amt+MINFO[sc.k].e:'+$'+sc.money}`);}}
+   energy-=df.cost;let tired=false;if(energy<0){mult*=.5;tired=true;why.push('🪫 Exhausted ×0.5');}
+   const delta={};const upm=e.inst&&e.inst.up?1.35:1;const gr=e.inst?(e.inst.grow||0)+(grow[e.inst.uid]||0):0;const lvs={};
+   for(const k in (df.gain||{})){let v=df.gain[k];if(v>0){const tg=MTAG[k];const lv=df.tags.includes(tg)?lvOf(xp,tg):1;if(lv>1)lvs[k]=lv;v=(v+gr+(extra[k]||0))*mult*upm*(1+LVM*(lv-1));if(k==='S'&&has('ringlight'))v*=1.25;}delta[k]=(delta[k]||0)+v;}
+   for(const k in extra)if(k!=='$'&&!(df.gain&&df.gain[k]>0))delta[k]=(delta[k]||0)+extra[k]*mult;
+   for(const k in lvs)why.push(`🎓 ${MINFO[k].n} Lv${lvs[k]} ×${+(1+LVM*(lvs[k]-1)).toFixed(2)}`);
+   if(Object.keys(lvs).length)notes.push('🎓');
+   if(gr){why.push(`🌱 Habit +${gr}`);notes.push('🌱');}
+   if(has('pearls')&&df.tags.includes('chap'))delta.P=(delta.P||0)+3;
+   if(tired)delta.H=(delta.H||0)-3;
+   if(df.money)delta.$=df.money;if(extra.$)delta.$=(delta.$||0)+extra.$;
+   if(df.money>0&&has('hustle')){const lo=MET.reduce((a,k)=>m[k]<m[a]?k:a,'C');delta[lo]=(delta[lo]||0)+4;why.push(`🤑 Side Hustle +4${MINFO[lo].e}`);}
+   if((df.spawn||df.draw)&&has('notesapp')&&df.tags.length){for(const t of df.tags){const k=TAGM[t];delta[k]=(delta[k]||0)+3;}why.push('🧾 Notes App +3');}
+   let arcNote=null;
+   if(df.arc){const done=arcs[df.arc]||0;if(df.step===done+1){arcs[df.arc]=df.step;if(df.finale){for(const k in df.finale)delta[k]=(delta[k]||0)+df.finale[k];arcNote='finale';}else arcNote='step';}
+    else{if(df.fail)for(const k in df.fail)delta[k]=(delta[k]||0)+df.fail[k];arcNote='awkward';if(df.money>0)delete delta.$;}}
+   for(const k in delta)delta[k]=Math.round(delta[k]);
+   const pips={};for(const tag of df.tags){const p=(combo?2:1)+(df.pip||0)+(tag==='study'&&has('flashcards')?1:0)+(st>=2&&has('grind')?1:0);pool[tag]+=p;pips[tag]=p;}
+   apply(delta,T);
+   const lvup=[];for(const t of df.tags){const b=lvOf(xp,t);xp[t]=(xp[t]||0)+(has('tutor')?2:1);const a=lvOf(xp,t);if(a>b)lvup.push([t,a]);dayTags.add(t);wtc[t]=(wtc[t]||0)+1;}
+   if(df.habit&&e.inst)grow[e.inst.uid]=(grow[e.inst.uid]||0)+1;
+   if(df.leaves!==undefined){mood=df.leaves==='none'?null:df.leaves;if(df.leaves==='hungover')setHung=true;}
+   if(df.allnighter)allN=true;
+   info[e.key]={day:d,mult,combo,clash,mt,tired,before,after:mood,delta,pips,arcNote,notes,why,lvup,energy};
+   tl.push({t:T,type:'event',key:e.key,def:df,...info[e.key]});
+   lastEnd=Math.max(lastEnd,e.start+e.dur);first=false;
+  }
+  {// 🌙 night: structural day bonuses
+   const nd={},lab=[];const rounded=dayTags.size>=(has('rounded')?4:5);
+   if(rounded){const v=has('rounded')?6:3;for(const k of MET)nd[k]=(nd[k]||0)+v;lab.push('🌈 Well-Rounded');}
+   let fr=0;const de=evs.filter(e=>e.day===d);for(let h=9;h<21;h++)if(!de.some(e=>e.start<=h&&h<e.start+e.dur))fr++;
+   if(fr===0&&has('booked')){for(const k of MET)nd[k]=(nd[k]||0)+5;lab.push('📅 Booked & Busy');}
+   if(fr&&has('boundaries')){nd.H=(nd.H||0)+fr;lab.push('🧘 Boundaries');}
+   dayInfo[d]={tags:[...dayTags],rounded,free:fr};
+   if(lab.length){tl.push({t:d*24+23.8,type:'night',delta:nd,lab,d});apply(nd,d*24+23.8);}}
+  if(d===6){for(const inst of S.hand){const c=CARDS[inst.id];if(c.curse&&!S.placed[inst.uid]){tl.push({t:d*24+23.9,type:'ignore',def:c,delta:{...c.ignore}});apply(c.ignore,d*24+23.9);}}}
+  carry=(setHung&&mood==='hungover')?'hungover':(allN?'fried':null);
+  energyDay[d]=energy;
+  const dd={};for(const k of MET)dd[k]=-D*TUNE.mul[k]*(k==='B'&&has('hoodie')?.5:1);if(has('icedcoffee'))dd.H-=1;
+  tl.push({t:d*24+24,type:'drain',delta:dd,d});apply(dd,d*24+24);
+  snaps[d]={pool:{...pool},carry,arcs:{...arcs},scr,xp:{...xp},wtc:{...wtc}};
+ }
+ tl.sort((a,b)=>a.t-b.t);
+ return {tl,info,tinfo,final:m,money,death,energyDay,arcs,pool,snaps,dayInfo,xp};
+}
+
+/* ================= rendering ================= */
+let PREV=null;
+function render(){
+ if(!S){renderEmpty();return;}
+ if(S.phase==='plan')PREV=simulate();
+ renderTop();renderSide();renderCal();renderHand();
+}
+function renderEmpty(){$('#top').innerHTML=logoHtml();$('#side').innerHTML='';$('#dayhead').innerHTML='';$('#grid').innerHTML='';$('#hand').innerHTML='';$('#pile').innerHTML='';$('#go').innerHTML='';}
+function logoHtml(){return `<div class="logo"><div class="ic"><small>WEEK</small>${S?S.week:'—'}</div>Plan It, Babe</div>`;}
+function curSim(){return S.phase==='play'&&S.run?S.run.sim:S.phase==='plan'?PREV:null;}
+function allInfo(){const s=curSim();return {...S.done,...(s?s.info:{})};}
+function allTinfo(){const s=curSim();return {...S.doneT,...(s?s.tinfo:{})};}
+function renderTop(){
+ const ds=weekDates();const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+ const nt=S.node?NODET[S.node.type]:null;const boss=BOSSES[S.week];
+ const nb=nt?`<span class="nodebadge ${S.node.type==='B'?'boss':S.node.type==='E'?'hell':''}" onclick="showMap(true)" title="Open the semester map">${boss?boss.e+' '+boss.n:nt.e+' '+nt.n}</span>`:'';
+ const disc=META.disc.length,tot=allCombos().length;
+ const today=S.phase==='plan'||S.phase==='play'?` · <b>${DAYL[Math.min(S.day,6)]}</b>`:'';
+ $('#top').innerHTML=`${logoHtml()}<div class="wk">Week ${S.week} of ${WEEKS} · ${f(ds[0])} – ${f(ds[6])}<span class="daybanner">${today}</span></div>${nb}<div class="sp"></div>
+ <div class="money" onclick="showWallet()" title="What money is for">💸 $${S.money}</div><div class="relics">${S.relics.map(r=>`<div class="relic" onclick="showRelics()" title="${RELICS[r].n}: ${RELICS[r].d}">${RELICS[r].e}</div>`).join('')}</div>
+ <button class="tbtn" onclick="showMap(true)">🗺️ Map</button><button class="tbtn" onclick="showDeck()">🃏 Deck ${S.deck.length}</button><button class="tbtn" onclick="showRecipes()">📖 Combos ${disc}/${tot}</button><button class="tbtn" onclick="showHelp()">?</button>`;
+}
+function curMood(){
+ if(S.phase==='play'&&S.run)return S.run.mood;
+ if(S.phase==='plan'&&S.wk)return S.wk.carry;
+ return null;
+}
+function renderSide(){
+ const play=S.phase==='play'&&S.run;const fc=S.phase==='plan'&&PREV?PREV.final:null;
+ const mood=curMood();const en=play?S.run.energy:null;
+ let h=`<div class="av"><div class="face">👱‍♀️<span class="bub" id="bub">${mood?MOODS[mood].e:'😶'}</span></div><div><div class="who">Madison</div><div class="sub">Chapter President · ${MAJORS[S.major].e} ${MAJORS[S.major].n}</div><div class="sub" id="moodtxt">${play?(mood?MOODS[mood].n:'Neutral')+(en!=null?' · ⚡'+en:''):S.phase==='plan'?DAYL[S.day]+' morning · planning':''}</div></div></div>`;
+ h+=`<div class="sh">My calendars <small>${fc?'end of week →':'click to filter'}</small></div>`;
+ for(const k of MET){const v=Math.round(S.meters[k]);const f=fc?Math.round(fc[k]):null;const dif=f!==null?f-v:0;
+  h+=`<div class="mt ${v<=20?'low':''} ${HIDE.has(k)?'off':''}" id="mt${k}" style="--mc:${MINFO[k].c}" onclick="toggleHide('${k}')" title="Show/hide ${MINFO[k].n} events"><div class="chk">✓</div><div class="nm">${MINFO[k].e} ${MINFO[k].n}</div>${lvChip(k)}<div class="bar"><i style="width:${v}%"></i>${f!==null?`<u style="left:${f}%"></u>`:''}</div><div class="v">${v}</div><div class="fc ${dif<0?'dn':dif>0?'up':''}">${f!==null?'→'+f:''}</div></div>`;}
+ h+=`<div class="sh">Threats this week <small>click to see prep</small></div>`;
+ const ti=allTinfo();
+ for(const x of S.threats){const r=ti[x.uid];const done=x.day<S.day||(play&&S.run.firedT[x.uid]);
+  const pips=r?`${TAGE[x.tag]} ${r.used}/${x.need}`:'';const cls=r?(r.cleared||r.saved?'ok':'bad'):'';
+  h+=`<div class="tl ${cls} ${done?'done':''}" onclick="focusTag('${x.tag}')"><span>${x.e} ${x.n}<br><small style="color:#70757a">${DAYN[x.day]} ${fmtH(x.hour)} · −${x.dmg} ${MINFO[TAGM[x.tag]].e}</small></span><span class="pp">${pips}${r&&!r.cleared?`<br><small>${r.saved?'🎀 saved':'−'+r.dmg}</small>`:''}${done?' ✔':''}</span></div>`;}
+ if(!S.threats.length)h+=`<div class="legend">None. Enjoy it.</div>`;
+ h+=`<div class="hint"><b>📈 Synergies</b><br>🔥 <b>Streak</b>: back-to-back events sharing a category get +15% per step. Multi-category events keep several streaks alive.<br>🌈 <b>Well-Rounded</b>: all 5 categories in one day = +3 to everything that night.<br>🎓 <b>Levels</b>: every event gives its categories XP. Each level = ×1.15 for that category.<br>💯 <b>Extra credit</b>: points over 100 become $ (5:1).<br><br><b>🔗 Double-booking</b><br>Your week is packed. Drop a card <b>on top of</b> an event to do both at once (max 2). Good pairs are ×1.25 (purple slots), bad pairs ×0.75. ☕📱📧🗂️ are portable and stack on anything.<br><br><b>✨ Moods</b><br>Each event leaves a mood. The next event that wants it combos ×1.5 and counts as 2 prep. Moods fade after a 3h gap.</div>`;
+ h+=`<div class="legend" style="margin-top:8px">${Object.values(MOODS).map(m=>`${m.e} <b>${m.n}</b>`).join(' · ')}</div>`;
+ $('#side').innerHTML=h;
+}
+function lvChip(k){const t=MTAG[k];const xs=S.wk&&S.phase!=='map'?S.wk.xp:S.xp;const l=lvOf(xs,t);const pf=S.phase==='plan'&&PREV&&PREV.xp?lvOf(PREV.xp,t):l;const b=baseLv(xs[t]);const nx=TH[b];const pc=nx?Math.round(((xs[t]||0)-(TH[b-1]||0))/(nx-(TH[b-1]||0))*100):100;
+ return `<div class="lvc" title="${MINFO[k].n} level ${l}: its events ×${+(1+LVM*(l-1)).toFixed(2)}. XP ${xs[t]||0}${nx?'/'+nx:' (max)'}. Every ${TAGE[t]} event gives 1 XP.">Lv${l}${pf>l?'<b>→'+pf+'</b>':''}<i style="width:${pc}%"></i></div>`;}
+function evDim(df){if(!HIDE.size)return false;const ms=df.tags.map(t=>TAGM[t]);return !ms.length||ms.every(k=>HIDE.has(k));}
+function catDots(d,sim){const di=d<S.day?(S.doneDay||{})[d]:sim&&sim.dayInfo?sim.dayInfo[d]:null;if(!di)return '';const need=has('rounded')?4:5;
+ return `<div class="cats" title="Categories today: ${di.tags.length}/5. Hit ${need} for 🌈 Well-Rounded (+${has('rounded')?6:3} to everything at night). Free hours 9–9: ${di.free}">${Object.keys(TAGE).map(t=>`<span class="${di.tags.includes(t)?'on':''}">${TAGE[t]}</span>`).join('')}${di.rounded?'<b>🌈</b>':''}</div>`;}
+function renderCal(){
+ fitRH();
+ const ds=weekDates();const play=S.phase==='play'&&S.run;const sim=curSim();
+ const max=ENERGY+(has('airpods')?2:0);
+ let dh='<div class="gut"></div>';
+ for(let d=0;d<7;d++){const e=d<S.day?S.doneE[d]:sim?sim.energyDay[d]:null;const now=d===S.day&&(S.phase==='plan'||S.phase==='play');
+  dh+=`<div class="dh ${now?'now':''} ${d<S.day?'past':''}"><div class="dn">${DAYN[d]}</div><div class="dd">${ds[d].getDate()}</div>${catDots(d,sim)}${e!=null?`<div class="en ${e<0?'neg':''}">⚡ <b>${e}</b> left</div><div class="ebar"><i style="width:${clamp(e/max*100,0,100)}%"></i></div>`:'<div class="en">&nbsp;</div>'}</div>`;}
+ $('#dayhead').innerHTML=dh;
+ let g='<div class="times">'+[...Array(16)].map((_,i)=>`<div>${i?fmtH(H0+i):''}</div>`).join('')+'</div>';
+ for(let d=0;d<7;d++)g+=`<div class="col ${d<S.day?'past':''}" data-d="${d}">${[...Array(16)].map(()=>'<div class="hl"></div>').join('')}</div>`;
+ g+='<div id="playhead"></div>';
+ $('#grid').innerHTML=g;
+ const info=allInfo();const tinfo=allTinfo();
+ const cols=[...document.querySelectorAll('.col')];
+ const evs=weekEvents();const lane={};
+ const sorted=[...evs].sort((a,b)=>a.day-b.day||a.start-b.start||(b.fixed?1:0)-(a.fixed?1:0));
+ for(const e of sorted){const ov=sorted.filter(o=>o!==e&&ovl(o,e));if(!ov.length){lane[e.key]=-1;continue;}const used=new Set(ov.map(o=>lane[o.key]).filter(x=>x!==undefined));lane[e.key]=used.has(0)?1:0;}
+ for(const e of evs){
+  const el=document.createElement('div');const df=e.def;const r=info[e.key];const past=e.day<S.day;
+  const firedNow=play&&S.run.fired[e.key];
+  el.className='ev'+(e.fixed&&!e.inv?' fixed':'')+(e.inv?' inv':'')+(df.curse?' curse':'')+(r&&r.combo?' gold':'')+(r&&(r.clash||r.tired)?' red':'')+(r&&r.broke?' broke':'')+(past||firedNow?' fired':'')+(lane[e.key]>=0?' lane'+lane[e.key]:'')+(evDim(df)?' dim':'');
+  el.style.top=((e.start-H0)*RH+1)+'px';el.style.height=(e.dur*RH-3)+'px';el.style.setProperty('--c',colOf(df));
+  el.dataset.key=e.key;
+  const line2=r&&r.broke?`<div class="cl">💳 Declined: can't afford</div>`:r&&r.combo?`<div class="cb">✨ ${r.combo} ×1.5</div>`:r&&r.clash?`<div class="cl">${MOODS[r.before].e} ${r.clash} ×0.5</div>`:r&&r.tired?`<div class="cl">🪫 Exhausted ×0.5</div>`:'';
+  const line3=r&&r.mt?`<div class="mt2">🔗 ${r.mt.n} ×${r.mt.m}</div>`:'';
+  const arc=r&&r.arcNote==='awkward'?`<div class="cl">😬 Out of order!</div>`:r&&r.arcNote==='finale'?`<div class="cb">🎬 Story complete!</div>`:'';
+  const gs=r?gainStr(r.delta):gainStr({...df.gain,...(df.money?{$:df.money}:{})});
+  const pin=e.fixed?(e.inv?'📨 ':df.skip?'':'📌 '):'';
+  el.innerHTML=`<div class="t">${pin}${df.e} ${df.n}${e.inst&&e.inst.up?'+':''}</div>${line2}${line3}${arc}<div class="s">${r&&r.notes&&r.notes.length?r.notes.join('')+' ':''}${fmtH(e.start)}–${fmtH(e.start+e.dur)} · ${gs}</div>${e.fixed&&df.who?`<div class="s">${e.inv?'from':'by'} ${df.who}</div>`:''}<div class="mood" title="mood in → mood out">${r&&!r.broke?mE(r.before)+'→'+mE(r.after):''}</div>`;
+  el.title=`${df.n}\n${describe(df)}`;
+  if(!e.fixed&&S.phase==='plan'&&!past){el.addEventListener('pointerdown',ev=>startDrag(ev,e.inst,el));}
+  else{el.classList.add('locked');el.addEventListener('click',()=>showEventInfo(e));}
+  cols[e.day].appendChild(el);
+ }
+ for(const x of S.threats){const r=tinfo[x.uid];const el=document.createElement('div');el.className='thr'+(r&&(r.cleared||r.saved)?' ok':'')+(HIDE.size&&HIDE.has(TAGM[x.tag])?' dim':'');el.dataset.uid=x.uid;
+  el.style.top=((x.hour-H0)*RH)+'px';
+  el.innerHTML=`<div class="pill" onclick="focusTag('${x.tag}')" title="${x.n}: needs ${x.need} ${TAGE[x.tag]} prep before ${fmtH(x.hour)}, or −${x.dmg} ${MINFO[TAGM[x.tag]].n}. Click to highlight prep sources.">${x.e} ${x.n} · ${TAGE[x.tag]} ${r?r.used:0}/${x.need}${r&&!r.cleared&&!r.saved?' · −'+r.dmg:r&&r.cleared?' ✓':''}</div>`;
+  cols[x.day].appendChild(el);}
+}
+function describe(df){
+ const L=[];
+ if(df.needs)for(const md in df.needs)L.push(`After ${MOODS[md].e} ${MOODS[md].n}: ✨ ${df.needs[md]} (×1.5)`);
+ if(df.clash)L.push('Bad after: '+df.clash.map(m=>MOODS[m].e+' '+MOODS[m].n).join(', ')+' (×0.5)');
+ if(df.leaves)L.push('Leaves you: '+(df.leaves==='none'?'neutral':MOODS[df.leaves].e+' '+MOODS[df.leaves].n));
+ if(df.spawn)L.push('Then adds: '+df.spawn.map(id=>CARDS[id].e+' '+CARDS[id].n).join(', '));
+ if(df.draw)L.push(`Then: draw ${df.draw}`);
+ if(df.port)L.push('🔗 Portable: can be stacked on any event');
+ return L.join('\n');
+}
+function cardHtml(inst,extra=''){
+ const df=CARDS[inst.id];const up=inst.up;
+ const g={};for(const k in df.gain)g[k]=df.gain[k]>0&&up?Math.round(df.gain[k]*1.35):df.gain[k];if(df.money)g.$=df.money;
+ let rows='';
+ if(df.needs)for(const md in df.needs)rows+=`<div class="rl g">after ${MOODS[md].e} → ✨${df.needs[md]}</div>`;
+ if(df.clash)rows+=`<div class="rl r">✗ after ${df.clash.map(m=>MOODS[m].e).join(' ')} (×0.5)</div>`;
+ if(df.leaves)rows+=`<div class="rl l">leaves ${df.leaves==='none'?'😶 neutral':MOODS[df.leaves].e+' '+MOODS[df.leaves].n}</div>`;
+ if(df.habit)rows+=`<div class="rl g">🌱 Habit: +1 forever per play${inst.grow?' (now +'+inst.grow+')':''}</div>`;
+ if(df.tags.length>=2)rows+=`<div class="rl" style="color:#7627bb">✌️ Checks ${df.tags.length} boxes</div>`;
+ if(df.spawn||df.draw)rows+=`<div class="rl l">then: ${df.spawn?df.spawn.map(id=>'+'+CARDS[id].e).join(' '):''}${df.draw?' 🃏draw '+df.draw:''}</div>`;
+ const win=df.win?(df.win[0]>=17?`🌙 ${fmtH(df.win[0])}+`:`☀️ ${fmtH(df.win[0])}–${fmtH(df.win[1])}`):'';
+ return `<div class="card ${df.curse?'curse':''} ${NEWU.has(inst.uid)?'new':''} ${extra}" data-uid="${inst.uid}" style="--c:${colOf(df)}">${up?'<span class="up">+</span>':''}
+ <div class="top"><span class="em">${df.e}</span><span>${df.n}</span></div>
+ <div class="meta"><span>${df.dur}h · ${df.cost<0?'⚡+'+(-df.cost):'⚡'+df.cost}${df.port?' · 🔗':''}</span><span>${win}</span></div>
+ <div class="gn">${gainStr(g)||'&nbsp;'} <span style="font-weight:400;color:#70757a;font-size:11px">${df.tags.map(t=>TAGE[t]).join('')?'prep '+df.tags.map(t=>TAGE[t]).join(''):''}</span></div>
+ ${rows}<div class="fl">${df.f||''}</div>${inst.tmp?'<span class="tmp">⏳ this week</span>':''}</div>`;
+}
+function renderHand(){
+ const unplaced=S.hand.filter(c=>!S.placed[c.uid]);
+ const plan=S.phase==='plan';
+ const canRe=plan&&!S.buys['re'+S.day]&&S.money>=6;const canCof=plan&&!S.buys['cof'+S.day]&&S.money>=2;const curses=unplaced.filter(c=>CARDS[c.id].curse);const canBail=plan&&curses.length&&S.money>=12;
+ $('#pile').innerHTML=`<div class="pc" onclick="showPile('draw')">🂠 Draw pile <b>${S.draw.length}</b></div><div class="pc" onclick="showPile('discard')">🗑️ Discard <b>${S.discard.length}</b></div>
+ <button class="pb" ${canRe?'':'disabled'} onclick="buyRedraw()" title="Discard your unplaced cards and draw that many new ones. Once a day.">🔄 Rethink it <b>$6</b></button>
+ <button class="pb" ${canCof?'':'disabled'} onclick="buyCoffee()" title="Add a ☕ Iced Coffee Run to your hand (this week only). Once a day.">📲 Mobile order ☕ <b>$2</b></button>
+ <button class="pb" ${canBail?'':'disabled'} onclick="buyBail()" title="Pay your way out of a curse in your hand.">🙅 Get out of it <b>$12</b></button>`;
+ if(plan){
+  $('#hand').innerHTML=unplaced.length?unplaced.map(c=>cardHtml(c)).join(''):'<div style="color:#70757a;font-size:13px;padding:20px">Hand empty. Everything is scheduled.</div>';
+  document.querySelectorAll('#hand .card').forEach(el=>el.addEventListener('pointerdown',ev=>startDrag(ev,instOf(+el.dataset.uid),el)));
+  const P=PREV;let warn='';
+  if(P.death)warn=`<div class="warn">☠️ This plan flatlines ${MINFO[P.death.k].e} ${MINFO[P.death.k].n} on ${DAYN[Math.floor(P.death.t/24)]}!</div>`;
+  if(curses.length)warn+=`<div class="warn">⚠️ Curse${curses.length>1?'s':''} hit Sunday night if unscheduled: ${curses.map(c=>CARDS[c.id].e+' '+gainStr(CARDS[c.id].ignore)).join(', ')}</div>`;
+  const broke=Object.values(P.info).filter(r=>r.broke).length;if(broke)warn+=`<div class="warn">💳 ${broke} event${broke>1?'s':''} will bounce. You can't afford ${broke>1?'them':'it'}.</div>`;
+  const inf=Object.values(allInfo());const combos=inf.filter(r=>r.combo).length;const mts=inf.filter(r=>r.mt&&r.mt.m>1).length;const cl=Object.values(allTinfo()).filter(r=>r.cleared||r.saved).length;
+  $('#go').innerHTML=`${warn}<div class="fsum">✨ ${combos} mood combo${combos===1?'':'s'} · 🔗 ${mts} double-book${mts===1?'':'s'} · 🛡️ ${cl}/${S.threats.length} threats<br>💸 $${S.money} now → $${P.money} Sunday</div><button class="gobtn" onclick="startDay()">▶ Play ${DAYL[S.day]}</button><div class="fsum" style="font-size:11px">Click a card to auto-place it. New cards arrive every morning and from events.</div>`;
+ }else if(S.phase==='play'){
+  $('#hand').innerHTML=unplaced.length?unplaced.map(c=>cardHtml(c,'play')).join(''):`<div style="color:#70757a;font-size:13px;padding:20px;line-height:20px">▶ ${DAYL[S.day]} is happening…</div>`;
+  const sp=S.run.speed;
+  $('#go').innerHTML=`<div class="fsum">▶ ${DAYL[S.day]} is happening. Cards that pop up now can be placed tomorrow morning.</div><div class="spd">${[1,2,4].map(s=>`<button class="${sp===s?'on':''}" onclick="setSpeed(${s})">${s}×</button>`).join('')}</div><button class="tbtn" onclick="togglePause()">${S.run.paused&&!S.run.modal?'▶ Resume':'⏸ Pause'}</button><button class="tbtn" onclick="skipDay()">⏭ Skip to tonight</button>`;
+ }else{$('#hand').innerHTML='';$('#go').innerHTML='';}
+ NEWU.clear();
+}
+
+/* ================= clickable bits ================= */
+function toggleHide(k){HIDE.has(k)?HIDE.delete(k):HIDE.add(k);render();}
+function focusTag(tag){const k=TAGM[tag];const only=HIDE.size===4&&!HIDE.has(k);HIDE=only?new Set():new Set(MET.filter(x=>x!==k));render();if(!only)toast(`Showing only ${MINFO[k].e} ${MINFO[k].n} events: these give ${TAGE[tag]} prep. Click again to show all.`,'',3500);}
+function showEventInfo(e){
+ const df=e.def;const r=allInfo()[e.key];const past=e.day<S.day||(S.phase==='play'&&S.run&&S.run.fired[e.key]);
+ const canAct=S.phase==='plan'&&e.day>=S.day&&e.fixed&&df.skip;
+ const pen=df.skip?gainStr(df.skip):'';
+ const goodW=[],badW=[];
+ for(const t of Object.keys(TAGM)){const p=pairOf(df,{n:'',tags:[t]});(p.x?badW:p.m>1?goodW:null)?.push(`${TAGE[t]} ${MINFO[TAGM[t]].n}${p.x?'':' ('+p.n+')'}`);}
+ let h=`<h2>${df.e} ${df.n}</h2><div class="lead">${DAYL[e.day]} ${fmtH(e.start)}–${fmtH(e.start+e.dur)}${df.who?` · ${e.inv?'invite from':'set by'} ${df.who}`:''}${df.f?`<br><i>${df.f}</i>`:''}</div><div class="rec">`;
+ h+=`<div><b>Base:</b> ${gainStr({...df.gain,...(df.money?{$:df.money}:{})})||'nothing'} · ⚡${df.cost} · prep ${df.tags.map(t=>TAGE[t]).join('')||'none'}</div>`;
+ if(r)h+=`<div><b>${past?'Result':'Projected'}:</b> ${r.broke?'💳 bounced':gainStr(r.delta)||'nothing'}${r.combo?` · ✨ ${r.combo}`:''}${r.mt?` · 🔗 ${r.mt.n} ×${r.mt.m}`:''}</div>${r.why&&r.why.length?`<div style="color:#7627bb">${r.why.join(' · ')}</div>`:''}`;
+ const ds=describe(df);if(ds)h+=`<div style="white-space:pre-line;color:#70757a">${ds}</div>`;
+ if(e.fixed&&!df.curse){h+=`<div style="margin-top:6px"><b>🔗 Double-book it with:</b> ${goodW.length?goodW.join(', '):'portable cards only'}${badW.length?`<br><span class="b">Can't pair with: ${badW.join(', ')}</span>`:''}<br><span style="color:#70757a">☕📱📧🗂️🍦💸 portable cards stack on anything.</span></div>`;}
+ h+=`</div><div class="foot">`;
+ if(canAct){const pay=Object.keys(df.skip).some(k=>k!=='$');
+  h+=`<button class="btn g" id="skipE">${e.inv?'Decline':'Skip it'} (${has('flake')?'−$3, 🫠 Flake':pen||(df.money>0?'lose $'+df.money:'free')})</button>`;
+  if(pay)h+=`<button class="btn g" id="excuse" ${S.money<8?'disabled style="opacity:.5"':''}>🍪 Send apology cookies ($8, no penalty)</button>`;}
+ else if(e.fixed&&!df.skip&&!past)h+=`<span class="lock" style="align-self:center">📌 Can't skip this one.</span>`;
+ if(!e.fixed&&S.phase==='plan'&&!past)h+=`<button class="btn g" id="unplace">↩ Back to hand</button>`;
+ h+=`<button class="btn" onclick="closeModal()">OK</button></div>`;
+ openModal(h,true);
+ const rm=()=>{S.fixed=S.fixed.filter(f=>f.i!==e.fi);closeModal();sfx.bad();render();};
+ const sk=$('#skipE');if(sk)sk.onclick=()=>{let d={...df.skip};delete d.$;if(has('flake')){d={};S.money=Math.max(0,S.money-3);}for(const k in d)S.meters[k]=clamp(S.meters[k]+d[k],1,100);toast(`${df.e} ${e.inv?'Declined':'Skipped'} ${df.n}${gainStr(d)?': '+gainStr(d):''}`,'bad');rm();};
+ const ex=$('#excuse');if(ex)ex.onclick=()=>{if(S.money<8)return;S.money-=8;toast(`🍪 Sent Insomnia Cookies. ${df.who||'They'} forgave you.`,'good');rm();};
+ const un=$('#unplace');if(un)un.onclick=()=>{delete S.placed[e.inst.uid];closeModal();render();};
+}
+function buyRedraw(){if(S.phase!=='plan'||S.buys['re'+S.day]||S.money<6)return;S.money-=6;S.buys['re'+S.day]=1;
+ const out=S.hand.filter(c=>!S.placed[c.uid]&&!CARDS[c.id].curse&&!CARDS[c.id].arc);
+ S.hand=S.hand.filter(c=>!out.includes(c));for(const c of out)if(!c.tmp)S.discard.push(c);
+ drawCards(out.length,true);toast(`🔄 Tossed ${out.length}, drew ${out.length}.`);render();}
+function buyCoffee(){if(S.phase!=='plan'||S.buys['cof'+S.day]||S.money<2)return;S.money-=2;S.buys['cof'+S.day]=1;addTmp('coffee');sfx.place();render();}
+function buyBail(){
+ const list=S.hand.filter(c=>CARDS[c.id].curse&&!S.placed[c.uid]);if(!list.length||S.money<12)return;
+ openModal(`<h2>🙅 Get out of which one? ($12)</h2><div class="row">${list.map(c=>cardHtml(c,'small pick')).join('')}</div><div class="foot"><button class="btn g" onclick="closeModal()">Never mind</button></div>`,true);
+ document.querySelectorAll('#mbox .card').forEach(el=>el.onclick=()=>{const c=list.find(x=>x.uid===+el.dataset.uid);S.money-=12;S.hand=S.hand.filter(x=>x!==c);if(!c.tmp)S.discard.push(c);closeModal();toast(`🙅 Handled ${CARDS[c.id].n}. Money talks.`,'good');render();});
+}
+function showWallet(){
+ const P=S.phase==='plan'?PREV:null;
+ const spend=[],earn=[];
+ if(P)for(const k in P.info){const r=P.info[k];const e=weekEvents().find(x=>x.key===k);if(!e)continue;if(r.broke)spend.push(`<span class="b">💳 ${e.def.e} ${e.def.n} bounces (needs $${-e.def.money})</span>`);else if(e.def.money<0)spend.push(`${e.def.e} ${e.def.n} −$${-e.def.money}`);else if(e.def.money>0)earn.push(`${e.def.e} ${e.def.n} +$${e.def.money}`);}
+ openModal(`<h2>💸 $${S.money}</h2><div class="lead">Money pays for dates, brunches, Ubers and yoga. If you can't afford an event when it happens, your card is declined and it does nothing.</div><div class="rec">
+ ${P?`<div><b>Rest of this week:</b> ending at $${P.money}</div>${earn.map(x=>`<div class="o">${x}</div>`).join('')}${spend.map(x=>`<div>${x}</div>`).join('')}`:''}
+ <div style="margin-top:8px"><b>Earn it:</b> 🛍️ Lululemon shift (Sat, +$25) · weekly allowance +$${15+(has('dadcard')?10:0)} · each threat handled +$5 · 💼 Pick Up a Shift, 💸 Venmo Request, 🛍️ Depop cards</div>
+ <div><b>Spend it:</b> events that cost money · 🔄 Rethink your hand ($6) · 📲 Mobile-order coffee ($2) · 🙅 Get out of a curse ($12) · 🍪 Apology cookies to skip an event with no penalty ($8) · 🛒 shopping between weeks (cards, deck cleanup, relics at Target)</div>
+ </div><div class="foot"><button class="btn" onclick="closeModal()">OK</button></div>`,true);
+}
+function showRelics(){openModal(`<h2>Your relics</h2><div class="row">${S.relics.map(r=>relicHtml(r)).join('')}</div><div class="foot"><button class="btn" onclick="closeModal()">OK</button></div>`,true);document.querySelectorAll('#mbox .relbox').forEach(el=>el.style.cursor='default');}
+function showPile(which){const list=which==='draw'?[...S.draw].sort((a,b)=>CARDS[a.id].n.localeCompare(CARDS[b.id].n)):S.discard;
+ openModal(`<h2>${which==='draw'?'🂠 Draw pile':'🗑️ Discard pile'} (${list.length})</h2><div class="lead">${which==='draw'?'Shown sorted, not in draw order. When it runs out, the discard pile is shuffled back in.':'Played and unplayed cards end up here at the end of the week.'}</div><div class="row">${list.map(c=>cardHtml(c,'small')).join('')||'Empty.'}</div><div class="foot"><button class="btn" onclick="closeModal()">OK</button></div>`,true);}
+
+/* ================= drag ================= */
+let DRAG=null;
+function startDrag(ev,inst,srcEl){
+ if(S.phase!=='plan'||!inst)return;ev.preventDefault();
+ const df=CARDS[inst.id];const key='u'+inst.uid;const fromCal=!!S.placed[inst.uid];
+ DRAG={inst,df,key,fromCal,srcEl,x0:ev.clientX,y0:ev.clientY,moved:false,ghost:null,slots:null,hit:null};
+ window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp,{once:true});
+}
+function computeSlots(inst){
+ const df=CARDS[inst.id],key='u'+inst.uid;const res={};
+ for(let d=S.day;d<7;d++)for(let h=H0;h+df.dur<=H1;h++){const c=canPlace(df,d,h,key);if(!c.ok)continue;
+  const sim=simulate({key,inst,def:df,day:d,start:h,dur:df.dur});const r=sim.info[key];
+  const q=r.broke||r.clash||r.tired||r.arcNote==='awkward'||(r.mt&&r.mt.m<1)?'r':r.combo?'g':r.mt&&r.mt.m>1?'p':'n';
+  res[d+'_'+h]={q,r,death:sim.death,sim};}
+ return res;
+}
+function onMove(ev){
+ if(!DRAG)return;
+ if(!DRAG.moved){if(Math.hypot(ev.clientX-DRAG.x0,ev.clientY-DRAG.y0)<5)return;DRAG.moved=true;
+  DRAG.slots=computeSlots(DRAG.inst);
+  const g=document.createElement('div');g.className='ghost';g.innerHTML=cardHtml(DRAG.inst);document.body.appendChild(g);DRAG.ghost=g;
+  DRAG.srcEl.classList.add('dragging');drawSlots();}
+ DRAG.ghost.style.left=(ev.clientX-60)+'px';DRAG.ghost.style.top=(ev.clientY-20)+'px';
+ const hit=hitGrid(ev.clientX,ev.clientY);DRAG.hit=hit;drawPreview(hit);
+}
+function hitGrid(x,y){
+ const cols=[...document.querySelectorAll('.col')];
+ for(const c of cols){const r=c.getBoundingClientRect();if(x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom){const d=+c.dataset.d;let h=Math.round((y-r.top)/RH-DRAG.df.dur/2)+H0;h=clamp(h,H0,H1-DRAG.df.dur);return {d,h};}}
+ return null;
+}
+function drawSlots(){
+ document.querySelectorAll('.slot').forEach(e=>e.remove());
+ const cols=[...document.querySelectorAll('.col')];
+ for(const k in DRAG.slots){const [d,h]=k.split('_').map(Number);const s=DRAG.slots[k];const el=document.createElement('div');el.className='slot '+s.q;el.style.top=((h-H0)*RH)+'px';cols[d].appendChild(el);}
+}
+function slotLabel(r){return (r.notes&&r.notes.length&&!r.broke?r.notes.join('')+' ':'')+(r.broke?"💳 Can't afford it":(r.combo?`✨ ${r.combo} ×1.5 `:'')+(r.mt?`🔗 ${r.mt.n} ×${r.mt.m} `:'')+(r.clash?`✗ ${r.clash} ×0.5 `:'')+(r.tired?'🪫 Out of energy ×0.5 ':'')+(r.arcNote==='awkward'?'😬 Story out of order':'')||`${mE(r.before)}→${mE(r.after)}`);}
+function drawPreview(hit){
+ document.querySelectorAll('.pv').forEach(e=>e.remove());
+ if(!hit)return;const cols=[...document.querySelectorAll('.col')];const s=DRAG.slots[hit.d+'_'+hit.h];
+ const el=document.createElement('div');el.className='pv '+(s?(s.q==='g'?'g':s.q==='p'?'p':''):'bad');
+ el.style.top=((hit.h-H0)*RH+1)+'px';el.style.height=(DRAG.df.dur*RH-3)+'px';
+ if(s){const r=s.r;el.innerHTML=slotLabel(r)+`<div style="font-weight:400">${gainStr(r.delta)}</div>`;if(s.death)el.innerHTML+=`<div style="color:#d93025">☠️ plan flatlines</div>`;}
+ else{const c=canPlace(DRAG.df,hit.d,hit.h,DRAG.key);el.textContent='✗ '+(c.why||'');}
+ cols[hit.d].appendChild(el);
+}
+function autoPlace(inst){
+ const slots=computeSlots(inst);let best=null,bs=-1e9;
+ const QS={g:2,p:2,n:1,r:0};
+ for(const k in slots){const s=slots[k];const [d,h]=k.split('_').map(Number);
+  let sc=QS[s.q]+MET.reduce((a,m)=>a+Math.sqrt(Math.max(0,s.sim.final[m]))*4,0)-(s.death?100:0)-d*.3-h*.01;
+  if(sc>bs){bs=sc;best={d,h,s};}}
+ if(!best){toast("No room anywhere. Decline an invite, or double-book something.",'bad',3000);return;}
+ S.placed[inst.uid]={day:best.d,start:best.h};best.s.q==='g'||best.s.q==='p'?sfx.combo():sfx.place();
+ toast(`${CARDS[inst.id].e} → ${DAYN[best.d]} ${fmtH(best.h)} ${slotLabel(best.s.r)}`,best.s.q==='g'||best.s.q==='p'?'gold':'',2200);
+ render();
+}
+function onUp(ev){
+ window.removeEventListener('pointermove',onMove);
+ const D=DRAG;DRAG=null;if(!D)return;
+ if(D.ghost)D.ghost.remove();D.srcEl.classList.remove('dragging');
+ if(!D.moved){ if(D.fromCal){delete S.placed[D.inst.uid];sfx.bad();render();} else autoPlace(D.inst); return;}
+ const hit=D.hit;
+ if(hit&&D.slots[hit.d+'_'+hit.h]){S.placed[D.inst.uid]={day:hit.d,start:hit.h};const s=D.slots[hit.d+'_'+hit.h];s.q==='g'||s.q==='p'?sfx.combo():sfx.place();}
+ else if(D.fromCal){const hb=$('#handbar').getBoundingClientRect();if(ev.clientY>=hb.top)delete S.placed[D.inst.uid];else if(hit)toast('✗ '+(canPlace(D.df,hit.d,hit.h,D.key).why||"Can't go there"),'bad');}
+ else if(hit)toast('✗ '+(canPlace(D.df,hit.d,hit.h,D.key).why||"Can't go there"),'bad');
+ render();
+}
+
+/* ================= playback (one day at a time) ================= */
+const HPS=5;
+const INTERRUPTS=[
+ {e:'📱',from:'Brayden',msg:'"u up?" 🙃',a:['Reply',{B:6,H:-3}],b:['Sleep',{B:-4,H:2}]},
+ {e:'🚨',from:'Kaylee',msg:'"CODE RED come to my room NOW"',a:['Run over',{S:7,C:-3}],b:['"omw" (lie)',{S:-5}]},
+ {e:'🏛️',from:'Nationals',msg:'"Reminder: dues report due by midnight 🙂"',a:['Do it now',{P:6,H:-3}],b:['Later…',{P:-6}]},
+ {e:'🧑‍🏫',from:'Prof. Hall',msg:'"Optional review session in 20 min."',a:['Go',{C:6,S:-2}],b:['"Optional."',{}]},
+ {e:'💬',from:'GroupMe (148)',msg:'"who wants to go out on a tuesday 🍸"',a:['Obviously ($8)',{S:7,H:-4,$:-8}],b:['Be responsible',{H:2,S:-3}]},
+ {e:'👩',from:'Mom',msg:'"Call me when you get a sec ❤️"',a:['Call now',{H:3,C:-2}],b:['❤️ react',{H:-2}]},
+ {e:'📸',from:'Your little',msg:'"can u do my makeup for the date party"',a:['Of course',{P:4,S:3,H:-2}],b:['So busy rn',{P:-4}]},
+ {e:'👗',from:'Depop',msg:'"Someone wants your Free People skirt. Offer: $18"',a:['Sell it',{$:18,S:-1}],b:['Keep it',{H:1}]},
+];
+let SPEED=1;
+function startDay(){
+ if(S.phase!=='plan')return;
+ const sim=simulate();const end=(S.day+1)*24;
+ const it=S.interrupt&&!S.interrupt.done&&Math.floor(S.interrupt.t/24)===S.day?S.interrupt:null;
+ S.run={sim,tl:sim.tl.filter(x=>x.t<=end),end,i:0,T:S.day*24+H0,last:performance.now(),speed:SPEED,paused:false,modal:false,interrupt:it,fired:{},firedT:{},mood:S.wk.carry,energy:ENERGY+(has('airpods')?2:0),slowUntil:0};
+ lastDay=-1;S.phase='play';render();requestAnimationFrame(tick);
+}
+function setSpeed(s){SPEED=s;S.run.speed=s;renderHand();}
+function togglePause(){if(S.run.modal)return;S.run.paused=!S.run.paused;S.run.last=performance.now();renderHand();}
+function skipDay(){const R=S.run;if(R.modal)return;R.skip=true;R.paused=false;}
+function tick(now){
+ const R=S.run;if(!R||S.phase!=='play')return;
+ const dt=Math.min(.1,(now-R.last)/1000);R.last=now;
+ if(!R.paused&&now>=R.slowUntil){
+  R.T+=dt*HPS*R.speed*(R.skip?40:1);
+  const day=Math.floor(R.T/24);if(R.T-day*24<H0&&day===S.day)R.T=day*24+H0;
+  while(R.i<R.tl.length&&R.tl[R.i].t<=R.T){fire(R.tl[R.i]);R.i++;if(S.phase!=='play')return;if(now<R.slowUntil&&!R.skip)break;}
+  if(R.interrupt&&!R.interrupt.done&&R.T>=R.interrupt.t){R.interrupt.done=true;R.paused=true;R.modal=true;showInterrupt(R.interrupt);}
+  if(R.i>=R.tl.length&&R.T>=R.end){endDay();return;}
+ }
+ drawPlayhead();requestAnimationFrame(tick);
+}
+let lastDay=-1;
+function drawPlayhead(){
+ const R=S.run;const day=Math.floor(R.T/24),h=R.T-day*24;
+ const cols=document.querySelectorAll('.col');if(day!==S.day||!cols[day])return;
+ const ph=$('#playhead');if(!ph)return;
+ if(day!==lastDay){lastDay=day;updMoodUI();}
+ if(ph.parentElement!==cols[day])cols[day].appendChild(ph);
+ ph.style.display='block';ph.style.top=((clamp(h,H0,H1)-H0)*RH)+'px';
+}
+function applyLive(delta,el,label){
+ for(const k in delta){const v=delta[k];if(!v)continue;if(k==='$'){S.money=Math.max(0,S.money+v);continue;}const nv=S.meters[k]+v;if(nv>100){S.ovf=(S.ovf||0)+nv-100;const c=Math.floor(S.ovf/OVR());S.ovf-=c*OVR();S.money+=c;}S.meters[k]=clamp(nv,0,100);}
+ if(el&&gainStr(delta))floatAt(el,(label?label+' ':'')+gainStr(delta),delta);
+ updMeters(delta);
+ const dead=MET.find(k=>S.meters[k]<=0);if(dead){gameOver(dead);return true;}
+ return false;
+}
+function updMeters(delta){
+ for(const k of MET){const row=$('#mt'+k);if(!row)continue;const v=Math.round(S.meters[k]);row.querySelector('.v').textContent=v;row.querySelector('.bar i').style.width=v+'%';row.classList.toggle('low',v<=20);
+  if(delta&&delta[k]){row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash');}}
+ const mo=$('.money');if(mo)mo.textContent='💸 $'+S.money;
+}
+function updMoodUI(){const b=$('#bub');if(b){b.textContent=S.run.mood?MOODS[S.run.mood].e:'😶';b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),200);}const t=$('#moodtxt');if(t)t.textContent=(S.run.mood?MOODS[S.run.mood].n:'Neutral')+' · ⚡'+S.run.energy;}
+function fire(it){
+ const R=S.run;
+ if(it.type==='ignore')return; // curses are settled in finishWeek
+ if(it.type==='drain'){applyLive(it.delta);R.mood=null;return;}
+ if(it.type==='night'){sfx.combo();toast(`🌙 ${it.lab.join(' · ')}: ${gainStr(it.delta)}`,'gold',2600);S.wlog.push({k:'night',it});applyLive(it.delta,$('#bub'));return;}
+ if(it.type==='threat'){
+  const el=document.querySelector(`.thr[data-uid="${it.x.uid}"]`);R.firedT[it.x.uid]=true;
+  if(el){el.classList.add('boom');}
+  if(it.cleared){sfx.clear();if(!R.skip)toast(`🛡️ ${it.x.e} ${it.x.n} handled! ${gainStr(it.delta)}`,'good');S.stats.cleared++;}
+  else if(it.saved){sfx.clear();toast(`🎀 Lucky Scrunchie! ${it.x.n} did no damage.`,'good');S.stats.cleared++;}
+  else{sfx.hit();toast(`💥 ${it.x.e} ${it.x.n}: only ${it.used}/${it.x.need} prep. ${gainStr(it.delta)}`,'bad');S.stats.failed++;}
+  S.wlog.push({k:'threat',it});
+  if(!R.skip)R.slowUntil=performance.now()+450;
+  const pill=el&&el.querySelector('.pill');applyLive(it.delta,pill);return;
+ }
+ // event
+ const el=document.querySelector(`.ev[data-key="${it.key}"]`);R.fired[it.key]=true;
+ if(el){el.classList.add('firing');setTimeout(()=>{el.classList.remove('firing');el.classList.add('fired');},350);}
+ if(it.broke){sfx.bad();toast(`💳 Card declined: ${it.def.e} ${it.def.n} didn't happen.`,'bad');S.wlog.push({k:'event',it});return;}
+ R.mood=it.after;R.energy=it.energy;updMoodUI();
+ const disc=n=>{if(!META.disc.includes(n)){META.disc.push(n);saveMeta();return true;}return false;};
+ if(it.combo){sfx.combo();S.stats.combos++;if(disc(it.combo)){if(!R.skip)toast(`📖 New combo discovered: ✨ ${it.combo}!`,'gold');}else if(!R.skip)toast(`✨ ${it.combo}! ×1.5`,'gold',1600);if(!R.skip)R.slowUntil=performance.now()+380;}
+ else if(it.clash||it.tired){sfx.bad();}
+ if(it.mt&&it.mt.m>1&&it.key[0]==='u'){S.stats.multi++;if(disc('🔗 '+it.mt.n)&&!R.skip)toast(`📖 New double-book: 🔗 ${it.mt.n}!`,'gold');}
+ if(it.arcNote==='finale')toast(`🎬 Story complete: ${it.def.n.replace(/^③ /,'')}! ${gainStr(it.def.finale)}`,'gold',3500);
+ if(it.arcNote==='awkward')toast(`😬 ${it.def.n}: you skipped a step. Awkward.`,'bad',3000);
+ S.wlog.push({k:'event',it});
+ if(it.def.habit&&it.key[0]==='u'){const ins=instOf(+it.key.slice(1));if(ins)ins.grow=(ins.grow||0)+1;}
+ if(it.lvup&&it.lvup.length)for(const [t,l] of it.lvup){sfx.combo();toast(`🎓 ${TAGE[t]} ${MINFO[TAGM[t]].n} is now Lv${l}! Its events ×${+(1+LVM*(l-1)).toFixed(2)}`,'gold',3000);}
+ if(applyLive(it.delta,el,it.combo?'✨':''))return;
+ // events make new cards show up
+ const got=[];
+ if(it.def.spawn)for(const id of it.def.spawn)got.push(addTmp(id));
+ if(it.def.draw)got.push(...drawCards(it.def.draw,true));
+ if(it.def.id==='party'&&Math.random()<.35)got.push(addTmp('drama'));
+ if(got.length){toast(`🃏 ${it.def.e} ${it.def.n} → ${got.map(c=>CARDS[c.id].e+' '+CARDS[c.id].n).join(', ')}`,'',2400);renderHand();}
+}
+function floatAt(el,txt,delta){
+ const r=el.getBoundingClientRect();const f=document.createElement('div');f.className='float';
+ const neg=Object.keys(delta).some(k=>delta[k]<0)&&!Object.keys(delta).some(k=>delta[k]>0);
+ f.style.color=neg?'#d93025':'#188038';f.textContent=txt;f.style.left=(r.left+8)+'px';f.style.top=(r.top+4)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1300);
+}
+function showInterrupt(it){
+ const R=S.run;
+ openModal(`<h2>${it.e} ${it.from}</h2><div class="lead" style="font-size:17px;color:#3c4043">${it.msg}</div><div class="opts">
+ <button class="opt" id="ia"><b>${it.a[0]}</b>${gainStr(it.a[1])||'nothing'}</button><button class="opt" id="ib"><b>${it.b[0]}</b>${gainStr(it.b[1])||'nothing happens'}</button></div>`);
+ const go=d=>{if(d.$<0&&S.money+d.$<0){toast("💳 You can't afford that.",'bad');return;}closeModal();R.modal=false;R.paused=false;R.last=performance.now();S.wlog.push({k:'text',it,d});applyLive(d,$('#bub'));};
+ $('#ia').onclick=()=>go(it.a[1]);$('#ib').onclick=()=>go(it.b[1]);
+}
+function endDay(){
+ const R=S.run;const d=S.day;
+ S.wk=R.sim.snaps[d];
+ for(const k in R.sim.info)if(R.sim.info[k].day===d)S.done[k]=R.sim.info[k];
+ for(const k in R.sim.tinfo)if(R.sim.tinfo[k].day===d)S.doneT[k]=R.sim.tinfo[k];
+ S.doneE[d]=R.sim.energyDay[d];S.doneDay[d]=R.sim.dayInfo[d];
+ const ph=$('#playhead');if(ph)ph.style.display='none';
+ S.run=null;S.day++;
+ if(S.day>6){finishWeek();return;}
+ morning();
+}
+function morning(){
+ const n=DAYDRAW+(has('planner')?1:0);const got=drawCards(n,true);
+ let inv='';
+ for(let q=0;q<(Math.random()<.4?2:1);q++){const o=rnd(OBLIG.filter(o=>!S.fixed.some(f=>f.def.id===o.id)));if(o){const r=placeInvite(o,S.day);if(r)inv+=` 📨 ${o.e} ${o.n} (${DAYN[r.d]} ${fmtH(r.h)}).`;}}
+ S.phase='plan';render();
+ toast(`☀️ ${DAYL[S.day]}. Drew ${got.map(c=>CARDS[c.id].e).join(' ')||'nothing'}.${inv}`,'',4200);
+}
+
+/* ================= end of week ================= */
+function finishWeek(){
+ S.phase='reward';
+ S.arcs=S.wk.arcs;S.xp={...S.wk.xp};
+ // unscheduled curses hit now
+ const cur=S.hand.filter(c=>CARDS[c.id].curse&&!S.placed[c.uid]);const hits=[];
+ for(const c of cur){const d=CARDS[c.id].ignore;hits.push(`${CARDS[c.id].e} ${CARDS[c.id].n}: ${gainStr(d)}`);if(applyLive(d))return;}
+ // cards: tmp vanish, stories exhaust when played, everything else -> discard
+ const keep=[];
+ for(const c of S.hand){const df=CARDS[c.id];
+  if(c.tmp)continue;
+  if(S.placed[c.uid]){if(df.arc){S.deck=S.deck.filter(x=>x.uid!==c.uid);}else S.discard.push(c);}
+  else if(df.arc)keep.push(c);else S.discard.push(c);}
+ S.hand=keep;S.placed={};
+ const newCurses=[];
+ for(const l of S.wlog)if(l.k==='threat'&&l.it.x.boss&&!l.it.cleared&&!l.it.saved){const cid=rnd(['groupproj','drama','ticket','mandatory','guilt']);const c=mk(cid);S.deck.push(c);S.discard.push(c);newCurses.push(CARDS[cid]);}
+ const wage=15+(has('dadcard')?10:0);S.money+=wage;
+ META.best=Math.max(META.best,S.week);saveMeta();
+ const evs=S.wlog.filter(l=>l.k==='event').map(l=>l.it);const combos=evs.filter(x=>x.combo);const mts=evs.filter(x=>x.mt&&x.key[0]==='u');const th=S.wlog.filter(l=>l.k==='threat');const bounced=evs.filter(x=>x.broke);
+ let h=`<h2>Week ${S.week} recap</h2><div class="lead">${BOSSES[S.week]?BOSSES[S.week].e+' Boss survived: '+BOSSES[S.week].n+'!':'You survived another week.'}</div><div class="rec">`;
+ h+=`<div><b>Mood combos (${combos.length})</b></div>`+(combos.length?combos.map(x=>`<div class="c">✨ ${x.combo}: ${x.def.e} ${x.def.n} after ${MOODS[x.before].e} · ${gainStr(x.delta)}</div>`).join(''):'<div style="color:#70757a">None. Try chaining moods.</div>');
+ h+=`<div style="margin-top:6px"><b>Double-booked (${mts.length})</b></div>`+(mts.length?mts.map(x=>`<div style="color:${x.mt.m>1?'#7627bb':'#70757a'}">🔗 ${x.mt.n}: ${x.def.e} ${x.def.n} + ${x.mt.w.e} ${x.mt.w.n} ×${x.mt.m}</div>`).join(''):'<div style="color:#70757a">None. Drop cards on top of events to do two things at once.</div>');
+ const nights=S.wlog.filter(l=>l.k==='night');if(nights.length)h+=`<div style="margin-top:6px"><b>Nights</b></div>`+nights.map(l=>`<div class="c">${DAYN[l.it.d]} ${l.it.lab.join(' · ')}: ${gainStr(l.it.delta)}</div>`).join('');
+ h+=`<div style="margin-top:6px"><b>Levels</b>: ${Object.keys(TAGE).map(t=>`${TAGE[t]} Lv${lvOf(S.xp,t)}`).join(' · ')}</div>`;
+ h+=`<div style="margin-top:6px"><b>Threats</b></div>`+(th.length?th.map(l=>`<div class="${l.it.cleared||l.it.saved?'o':'b'}">${l.it.x.e} ${l.it.x.n}: ${l.it.used}/${l.it.x.need} prep → ${l.it.cleared?'handled':l.it.saved?'saved by scrunchie':gainStr(l.it.delta)}</div>`).join(''):'<div>none</div>');
+ if(bounced.length)h+=`<div class="b" style="margin-top:6px">💳 Bounced: ${bounced.map(x=>x.def.e+' '+x.def.n).join(', ')}</div>`;
+ if(hits.length)h+=`<div class="b">☠️ Ignored curses: ${hits.join(' · ')}</div>`;
+ h+=`<div style="margin-top:6px"><b>Meters</b>: ${MET.map(k=>{const d=Math.round(S.meters[k]-S.wstart[k]);return `${MINFO[k].e} ${Math.round(S.meters[k])} <span style="color:${d<0?'#d93025':'#188038'}">(${d>=0?'+':''}${d})</span>`;}).join(' · ')}</div>`;
+ h+=`<div>💸 Allowance +$${wage} · now $${S.money} (${S.money-S.wmoney>=0?'+':''}${S.money-S.wmoney} this week)</div>`;
+ if(newCurses.length)h+=`<div class="b">☠️ Boss threat failed. Curse added: ${newCurses.map(c=>c.e+' '+c.n).join(', ')}</div>`;
+ h+=`</div><div class="foot"><button class="btn" id="cont">Rewards →</button></div>`;
+ render();openModal(h);
+ const steps=['cards'];const t=S.node.type;
+ if(t==='E')steps.push('relic');if(t==='B'){steps.push('relic','heal');}if(t==='R')steps.push('rest');if(t==='$')steps.push('shop');
+ $('#cont').onclick=()=>runSteps(steps);
+}
+function runSteps(steps){
+ if(!steps.length){nextWeek();return;}
+ const s=steps.shift();const next=()=>runSteps(steps);
+ if(s==='cards')cardReward(next);else if(s==='relic')relicReward(next);else if(s==='heal'){for(const k of MET)S.meters[k]=clamp(S.meters[k]+10,0,100);toast('👑 Boss down. +10 to everything.','good');pickTag('👑 Boss down! Level up a category:',t=>{levelUp(t);next();},next);}
+ else if(s==='rest')restSite(next);else if(s==='shop')shop(next,true);
+}
+function rewardPool(){return Object.values(CARDS).filter(c=>c.rar<=2);}
+function randCards(n){const pool=rewardPool();const out=[];let guard=0;while(out.length<n&&guard++<200){const r=Math.random();const rar=r<.6?0:r<.92?1:2;const c=rnd(pool.filter(x=>x.rar===rar));if(c&&!out.includes(c.id))out.push(c.id);}return out;}
+function cardReward(next){
+ const ids=randCards(3);const arcOffer=(S.node.type==='E'||S.node.type==='B')&&Math.random()<.6;
+ let h=`<h2>Pick a card for your deck</h2><div class="lead">It joins your deck and gets drawn in future weeks.</div><div class="row">${ids.map(id=>cardHtml({uid:'r'+id,id},'small pick')).join('')}</div>`;
+ const arc=arcOffer?rnd(['parents','gala']).toString():null;
+ const arcIds=arc?Object.values(CARDS).filter(c=>c.arc===arc).map(c=>c.id):[];
+ const owned=arc&&S.deck.some(c=>CARDS[c.id].arc===arc);
+ if(arc&&!owned)h+=`<div class="lead" style="margin-top:12px">…or take a <b>Story</b> (3 cards, stays in hand until played, play in order for a big payoff):</div><div class="row" id="arcrow" style="cursor:pointer">${arcIds.map(id=>cardHtml({uid:'a'+id,id},'small pick')).join('')}</div>`;
+ h+=`<div class="foot"><button class="btn g" id="skip">Skip (+$8)</button></div>`;
+ openModal(h);
+ document.querySelectorAll('#mbox .row:not(#arcrow) .card').forEach(el=>el.onclick=()=>{const c=mk(el.dataset.uid.slice(1));S.deck.push(c);S.discard.push(c);toast(`🃏 Added ${CARDS[c.id].e} ${CARDS[c.id].n}`,'good');next();});
+ const ar=$('#arcrow');if(ar)ar.onclick=()=>{arcIds.forEach(id=>{const c=mk(id);S.deck.push(c);S.discard.push(c);});toast('📖 Story added. Its cards stay in your hand until played.','gold');next();};
+ $('#skip').onclick=()=>{S.money+=8;next();};
+}
+function relicChoices(n){return shuffle(Object.keys(RELICS).filter(r=>!S.relics.includes(r)&&!['flashcards','ringlight','pearls'].includes(r))).slice(0,n);}
+function relicHtml(r,extra=''){return `<div class="relbox ${extra}" data-r="${r}"><div class="re">${RELICS[r].e}</div><b>${RELICS[r].n}</b><div>${RELICS[r].d}</div></div>`;}
+function relicReward(next){
+ const rs=relicChoices(2);if(!rs.length){next();return;}
+ openModal(`<h2>Pick a relic</h2><div class="lead">Relics bend the rules for the rest of the run.</div><div class="row">${rs.map(r=>relicHtml(r)).join('')}</div>`);
+ document.querySelectorAll('.relbox').forEach(el=>el.onclick=()=>{S.relics.push(el.dataset.r);toast(`${RELICS[el.dataset.r].e} Got ${RELICS[el.dataset.r].n}`,'gold');render();next();});
+}
+function restSite(next){
+ openModal(`<h2>🛋️ Reading Week</h2><div class="lead">Nobody actually reads. Choose one:</div><div class="opts"><button class="opt" id="r1"><b>😴 Sleep for 14 hours</b>+12 to every meter</button><button class="opt" id="r2"><b>⬆ Level up a card</b>Upgrade one card (×1.35 gains)</button><button class="opt" id="r3"><b>🗑️ Cleanse</b>Remove a card (curses too)</button><button class="opt" id="r4"><b>🎓 Actually read</b>+1 level to a category</button></div>`);
+ $('#r4').onclick=()=>pickTag('Level up which category?',t=>{levelUp(t);next();},()=>restSite(next));
+ $('#r1').onclick=()=>{for(const k of MET)S.meters[k]=clamp(S.meters[k]+12,0,100);next();};
+ $('#r2').onclick=()=>pickDeckCard('Upgrade which card?',c=>!c.up&&!CARDS[c.id].curse&&!CARDS[c.id].arc,c=>{c.up=true;toast(`⬆ ${CARDS[c.id].n}+`,'gold');next();},()=>restSite(next));
+ $('#r3').onclick=()=>pickDeckCard('Remove which card?',c=>!CARDS[c.id].arc,c=>{removeCard(c);next();},()=>restSite(next));
+}
+function removeCard(c){S.deck=S.deck.filter(x=>x!==c);S.draw=S.draw.filter(x=>x!==c);S.discard=S.discard.filter(x=>x!==c);toast(`🗑️ Removed ${CARDS[c.id].n}`,'good');}
+function pickDeckCard(title,filter,cb,back){
+ const list=S.deck.filter(filter);
+ openModal(`<h2>${title}</h2><div class="row">${list.map(c=>cardHtml(c,'small pick')).join('')}</div><div class="foot"><button class="btn g" id="pkback">Back</button></div>`);
+ document.querySelectorAll('#mbox .card').forEach(el=>el.onclick=()=>cb(list.find(c=>c.uid===+el.dataset.uid)));
+ $('#pkback').onclick=()=>back();
+}
+const price=p=>Math.round(p*(1+.08*(S.week-1))*(has('dadcard')?.7:1));
+/* full=true: Target Run (in person: 4 cards at a discount, relics, cheap declutter). full=false: online cart, any week. */
+let ONLINE=null;
+function shop(next,full){
+ let st;
+ if(full){const ids=randCards(4);st={ids,prices:ids.map(id=>price([12,18,26][CARDS[id].rar])),rs:relicChoices(2),rp:price(45),remP:price(20),upP:price(25),lv:shuffle(Object.keys(TAGE)).slice(0,2),lvP:price(22),sold:{}};}
+ else{if(!ONLINE||ONLINE.week!==S.week){const ids=randCards(3);ONLINE={week:S.week,ids,prices:ids.map(id=>price([15,22,32][CARDS[id].rar])),rs:[],rp:0,remP:price(30),upP:price(35),lv:shuffle(Object.keys(TAGE)).slice(0,1),lvP:price(32),sold:{}};}st=ONLINE;}
+ const {ids,prices,rs,rp,remP,upP,sold,lv,lvP}=st;
+ const draw=()=>{
+  let h=`<h2>${full?'🛍️ Target Run':'🛒 Online Cart'}</h2><div class="lead">${full?'You came for shampoo.':'Free 2-day shipping. New stock every week.'} You have 💸 <b>$${S.money}</b>.</div><div class="shopgrid">`;
+  ids.forEach((id,i)=>{h+=`<div>${sold['c'+i]?'<div class="card small" style="opacity:.3"></div>':cardHtml({uid:'s'+i,id},'small pick')}<div class="price ${S.money<prices[i]?'no':''}">${sold['c'+i]?'SOLD':'$'+prices[i]}</div></div>`;});
+  h+=`</div><div class="shopgrid" style="margin-top:12px">`;
+  rs.forEach((r,i)=>{h+=`<div>${relicHtml(r,sold['r'+i]||S.money<rp?'no':'')}<div class="price ${S.money<rp?'no':''}">${sold['r'+i]?'SOLD':'$'+rp}</div></div>`;});
+  h+=`<div><div class="relbox ${sold.rem||S.money<remP?'no':''}" id="rem"><div class="re">🗑️</div><b>Declutter</b><div>Remove a card from your deck.</div></div><div class="price">${sold.rem?'DONE':'$'+remP}</div></div>`;
+  lv.forEach((t,i)=>{const l=lvOf(S.xp,t);const no=sold['l'+i]||S.money<lvP||baseLv(S.xp[t])>=5;h+=`<div><div class="relbox ${no?'no':''}" data-lv="${i}"><div class="re">🎓</div><b>${LVNAME[t]}</b><div>${TAGE[t]} ${MINFO[TAGM[t]].n} Lv${l} → Lv${l+1}. Its events ×${+(1+LVM*l).toFixed(2)}.</div></div><div class="price">${sold['l'+i]?'DONE':'$'+lvP}</div></div>`;});
+  h+=`<div><div class="relbox ${sold.up||S.money<upP?'no':''}" id="upg"><div class="re">⬆️</div><b>Glow-Up</b><div>Upgrade a card (×1.35 gains).</div></div><div class="price">${sold.up?'DONE':'$'+upP}</div></div></div><div class="foot"><button class="btn" id="leave">${next?'Leave →':'Close'}</button></div>`;
+  openModal(h,!next);
+  document.querySelectorAll('#mbox .card.pick').forEach(el=>el.onclick=()=>{const i=+el.dataset.uid.slice(1);if(S.money<prices[i])return;S.money-=prices[i];sold['c'+i]=1;const c=mk(ids[i]);S.deck.push(c);S.discard.push(c);sfx.place();render();draw();});
+  document.querySelectorAll('#mbox .relbox[data-r]').forEach((el,i)=>el.onclick=()=>{if(S.money<rp||sold['r'+i])return;S.money-=rp;sold['r'+i]=1;S.relics.push(rs[i]);sfx.combo();render();draw();});
+  document.querySelectorAll('#mbox .relbox[data-lv]').forEach(el=>el.onclick=()=>{const i=+el.dataset.lv;if(S.money<lvP||sold['l'+i])return;if(levelUp(lv[i])){S.money-=lvP;sold['l'+i]=1;render();draw();}});
+  $('#rem').onclick=()=>{if(S.money<remP||sold.rem)return;pickDeckCard('Remove which card?',c=>!CARDS[c.id].arc,c=>{S.money-=remP;sold.rem=1;removeCard(c);render();draw();},draw);};
+  $('#upg').onclick=()=>{if(S.money<upP||sold.up)return;pickDeckCard('Upgrade which card?',c=>!c.up&&!CARDS[c.id].curse&&!CARDS[c.id].arc,c=>{S.money-=upP;sold.up=1;c.up=true;toast(`⬆ ${CARDS[c.id].n}+`,'gold');render();draw();},draw);};
+  $('#leave').onclick=()=>{if(next)next();else showMap();};
+ };
+ draw();
+}
+function levelUp(t){const b=baseLv(S.xp[t]);if(b>=5)return false;S.xp[t]=Math.max(S.xp[t]||0,TH[b]);sfx.combo();toast(`🎓 ${TAGE[t]} ${MINFO[TAGM[t]].n} is now Lv${lvOf(S.xp,t)}!`,'gold');return true;}
+function pickTag(title,cb,back){openModal(`<h2>${title}</h2><div class="opts">${Object.keys(TAGE).map(t=>`<button class="opt ${baseLv(S.xp[t])>=5?'dis':''}" data-t="${t}"><b>${TAGE[t]} ${MINFO[TAGM[t]].n}</b>Lv${lvOf(S.xp,t)} → Lv${lvOf(S.xp,t)+1}</button>`).join('')}</div><div class="foot"><button class="btn g" id="pkback">Back</button></div>`);
+ document.querySelectorAll('#mbox .opt[data-t]').forEach(el=>el.onclick=()=>cb(el.dataset.t));$('#pkback').onclick=back;}
+function nextWeek(){
+ closeModal();
+ if(S.week>=WEEKS){winRun();return;}
+ S.week++;S.node=null;S.phase='map';S.fixed=[];S.threats=[];S.day=0;S.done={};S.doneT={};S.doneE={};render();showMap();
+}
+
+/* ================= mystery ================= */
+const MYSTERY=[
+ {e:'📞',t:'Mom is visiting this weekend',b:'She already booked the hotel. She wants "a real brunch."',o:[
+  {l:'Brunch with Mom',d:'📌 Adds Brunch w/ Mom (Sun 10am). She pays: +$20.',f:()=>{S.pendingFixed.push(['momb',6,10]);S.money+=20;}},
+  {l:'"I have the flu"',d:'Adds curse: ☎️ Guilt-Trip Call.',f:()=>addCurse('guilt')}]},
+ {e:'💔',t:'Kaylee got dumped',b:'At 2am. Via Snapchat. By a guy named Tanner.',o:[
+  {l:'Ice cream emergency',d:'Gain 🍦 Ice Cream Crisis Mode. Also gain curse 🎭 Drama w/ Kaylee.',f:()=>{addCard('icecream');addCurse('drama');}},
+  {l:'Send a 🫶',d:'−6 👯 Social.',f:()=>{S.meters.S=clamp(S.meters.S-6,1,100);}}]},
+ {e:'🏛️',t:'Nationals wants a "quick call"',b:'It is not quick. It is never quick.',o:[
+  {l:'Take the call',d:'Gain a random relic. Gain curse 🎉 Mandatory Fun.',f:()=>{const r=relicChoices(1)[0];if(r){S.relics.push(r);toast(`${RELICS[r].e} Got ${RELICS[r].n}`,'gold');}addCurse('mandatory');}},
+  {l:'Let it ring',d:'−10 👑 President.',f:()=>{S.meters.P=clamp(S.meters.P-10,1,100);}}]},
+ {e:'🎟️',t:'Brayden got Taylor Swift tickets',b:'It\'s Thursday. You have a paper due Friday.',o:[
+  {l:'Obviously go',d:'+15 💕, −8 📚.',f:()=>{S.meters.B=clamp(S.meters.B+15,0,100);S.meters.C=clamp(S.meters.C-8,1,100);}},
+  {l:'Sell them on StubHub',d:'+$40, −10 💕.',f:()=>{S.money+=40;S.meters.B=clamp(S.meters.B-10,1,100);}}]},
+ {e:'📸',t:'You went viral on TikTok',b:'"POV: sorority president at 3am." 2.1M views.',o:[
+  {l:'Lean in',d:'+10 👯, −5 👑 (Nationals saw it).',f:()=>{S.meters.S=clamp(S.meters.S+10,0,100);S.meters.P=clamp(S.meters.P-5,1,100);}},
+  {l:'Delete it',d:'+5 👑. Upgrade a random card.',f:()=>{S.meters.P=clamp(S.meters.P+5,0,100);const c=rnd(S.deck.filter(c=>!c.up&&!CARDS[c.id].curse));if(c){c.up=true;toast(`⬆ ${CARDS[c.id].n}+`,'gold');}}}]},
+ {e:'👨‍👩‍👦',t:'Brayden: "my parents want to meet u"',b:'He said it like it was nothing. It is not nothing.',o:[
+  {l:'Say yes',d:'Gain the 3-card Story: Meet His Parents.',f:()=>{['par1','par2','par3'].forEach(addCard);}},
+  {l:'"Maybe next semester"',d:'−8 💕. +$10 (you skip the cardigan).',f:()=>{S.meters.B=clamp(S.meters.B-8,1,100);S.money+=10;}}]},
+ {e:'💳',t:'Sephora Sale',b:'Everything is 20% off. Everything.',o:[
+  {l:'Treat yourself ($25)',d:'Gain a random relic.',f:()=>{if(S.money<25){toast('Card declined. Embarrassing.','bad');return;}S.money-=25;const r=relicChoices(1)[0];if(r){S.relics.push(r);toast(`${RELICS[r].e} Got ${RELICS[r].n}`,'gold');}}},
+  {l:'Just look',d:'+4 🌿 (financial peace).',f:()=>{S.meters.H=clamp(S.meters.H+4,0,100);}}]},
+];
+function addCard(id){const c=mk(id);S.deck.push(c);S.draw.push(c);shuffle(S.draw);}
+function addCurse(id){const c=mk(id);S.deck.push(c);S.draw.push(c);shuffle(S.draw);toast(`☠️ Curse added: ${CARDS[id].e} ${CARDS[id].n}`,'bad');}
+function showMystery(done){
+ const m=rnd(MYSTERY);
+ openModal(`<h2>${m.e} ${m.t}</h2><div class="lead">${m.b}</div><div class="opts">${m.o.map((o,i)=>`<button class="opt" data-i="${i}"><b>${o.l}</b>${o.d}</button>`).join('')}</div>`);
+ document.querySelectorAll('#mbox .opt').forEach(el=>el.onclick=()=>{m.o[+el.dataset.i].f();closeModal();done();});
+}
+
+/* ================= map / title / end ================= */
+function showMap(view){
+ const w=S.week;if(S.phase==='map')view=false;
+ let h=`<h2>🗺️ Fall Semester</h2><div class="lead">${view&&S.phase!=='map'?'Your route so far.':'Choose your next week. Hell Weeks are harder but drop relics. Reading Week lets you rest. Target Run has a shop.'}</div><div class="map">`;
+ S.map.forEach((row,ri)=>{const rw=ri+1;
+  h+=`<div class="mrow ${rw===w?'cur':''}"><div class="wl">Week ${rw}</div><div class="ns">${row.map((n,i)=>{const nt=NODET[n.type];const boss=BOSSES[rw];const taken=S.path[ri]===i;const avail=rw===w&&S.phase==='map';
+   return `<button class="node ${avail?'avail':''} ${taken?'taken':''} ${n.type==='B'?'boss':''}" ${avail?`onclick="chooseNode(${i})"`:'disabled'} title="${nt.d||''}">${boss?boss.e+' '+boss.n:nt.e+' '+nt.n}</button>`;}).join('')}</div></div>`;});
+ h+=`</div><div class="foot">${S.phase==='map'?`<button class="btn g" onclick="shop(null,false)">🛒 Shop online ($${S.money})</button>`:''}${view?'<button class="btn g" onclick="closeModal()">Close</button>':''}</div>`;
+ openModal(h,!!view);
+}
+function showTitle(){
+ S=null;render();
+ const legacyOk=META.best>=4;
+ openModal(`<h2>💅 Plan It, Babe</h2><div class="lead">One semester as Sorority President. Your calendar is already <b>packed</b>: classes, chapter, and invites from everyone you know. Every morning you draw new cards, and events make more show up.<br>
+ <b>Fit it all in:</b> drop cards into gaps, or <b>on top of</b> events to double-book them (Study Date, Plus-One, Recruitment Vibes…). Chain moods for ✨ combos. Prep before the <span style="color:#d93025">red threats</span>. Money pays for dates, brunch and Ubers. If any meter hits 0, you're done.</div>
+ <div class="sh">Choose your major</div><div class="opts majors">${Object.entries(MAJORS).map(([k,m])=>{const lock=m.unlock&&!(k==='legacy'&&legacyOk);return `<button class="opt ${lock?'dis':''}" data-k="${k}"><b>${m.e} ${m.n}</b>${m.d}<br>Starts with ${RELICS[m.relic].e} ${RELICS[m.relic].n}: ${RELICS[m.relic].d}${lock?`<div class="lock">🔒 ${m.unlock}</div>`:''}</button>`;}).join('')}</div>
+ <div class="legend">Runs: ${META.runs} · Best: Week ${META.best} · Wins: ${META.wins} · Combos discovered: ${META.disc.length}/${allCombos().length}</div>`);
+ document.querySelectorAll('.majors .opt').forEach(el=>el.onclick=()=>{closeModal();newRun(el.dataset.k);});
+}
+function gameOver(k){
+ S.phase='over';if(S.run)S.run.paused=true;
+ META.best=Math.max(META.best,S.week);saveMeta();
+ openModal(`<h2>💀 ${MINFO[k].e} ${MINFO[k].n} hit zero</h2><div class="lead" style="font-size:16px">${DEATH[k]}</div><div class="rec">Made it to <b>Week ${S.week}</b> of ${WEEKS}. Combos: ${S.stats.combos} · Threats handled: ${S.stats.cleared} · Failed: ${S.stats.failed}<br>Relics: ${S.relics.map(r=>RELICS[r].e).join(' ')}${META.best>=4?'<br>🔓 Legacy major unlocked.':''}</div><div class="foot"><button class="btn" onclick="showTitle()">New run</button></div>`);
+}
+function winRun(){
+ META.wins++;saveMeta();S.phase='over';
+ openModal(`<h2>👑 You survived the fall semester</h2><div class="lead" style="font-size:16px">Dean's List. Chapter of the Year. Brayden proposed (you said "let's talk after spring break").</div><div class="rec">Combos: ${S.stats.combos} · Threats handled: ${S.stats.cleared}<br>Final meters: ${MET.map(k=>MINFO[k].e+' '+Math.round(S.meters[k])).join(' · ')}</div><div class="foot"><button class="btn" onclick="showTitle()">New run</button></div>`);
+}
+function allCombos(){const s=new Set();for(const c of [...Object.values(CARDS),...Object.values(FIX),...OBLIG])if(c.needs&&!c.curse)for(const m in c.needs)s.add(c.needs[m]);for(const k in PAIRS)if(PAIRS[k].m>1)s.add('🔗 '+PAIRS[k].n);return [...s];}
+function showRecipes(){
+ const rows=[];for(const c of [...Object.values(CARDS),...Object.values(FIX),...OBLIG]){if(!c.needs)continue;for(const m in c.needs){const n=c.needs[m];const k=META.disc.includes(n);rows.push(`<div class="${k?'':'un'}">${k?'✨ <b>'+n+'</b>':'✨ ???'} · ${c.e} ${c.n} after ${k?MOODS[m].e+' '+MOODS[m].n:'?'}</div>`);}}
+ const pr=Object.entries(PAIRS).map(([k,p])=>{const tg=k.split('+').map(t=>TAGE[t]).join(' + ');if(p.x)return `<div style="color:#d93025">✗ ${tg}: ${p.x}</div>`;const kn=p.m<1||META.disc.includes('🔗 '+p.n);return `<div class="${kn?'':'un'}">🔗 ${tg}: ${kn?'<b>'+p.n+'</b>':'???'} ×${p.m}</div>`;}).join('');
+ openModal(`<h2>📖 Combo book</h2><div class="lead">Discovered combos stay unlocked across runs.</div><div class="sh">🔗 Double-booking (drop a card on top of an event)</div><div class="pairs">${pr}<div>🔗 ☕📱📧🗂️🍦💸 + anything: <b>On the Side</b> ×1</div></div><div class="sh">✨ Mood combos (event after the right mood)</div><div class="recipes">${rows.join('')}</div><div class="foot"><button class="btn g" onclick="closeModal()">Close</button></div>`,true);
+}
+function showDeck(){
+ const by=(a,b)=>CARDS[a.id].n.localeCompare(CARDS[b.id].n);
+ openModal(`<h2>🃏 Your deck (${S.deck.length})</h2><div class="lead">Draw pile ${S.draw.length} · Discard ${S.discard.length} · You draw ${HAND+(has('planner')?1:0)} on Monday and ${DAYDRAW+(has('planner')?1:0)} every morning after.</div><div class="row">${[...S.deck].sort(by).map(c=>cardHtml(c,'small')).join('')}</div><div class="foot"><button class="btn g" onclick="closeModal()">Close</button></div>`,true);
+}
+function showHelp(){
+ openModal(`<h2>How to play</h2><div class="rec" style="line-height:24px">
+ <b>1. Plan each morning.</b> Your week comes pre-filled: 📌 striped events are locked, plain ones (classes, chapter dinner, shift) can be skipped for a penalty, 📨 dashed ones are invites you can decline. Click any event to see options. Drag cards onto the calendar, or click a card to auto-place it.<br>
+ <b>🔗 Double-book.</b> Drop a card <b>on top of</b> an event to do both (max 2 at once). Good pairs (purple slots) give ×1.25 to both, bad pairs ×0.75, some can't mix. ☕📱📧🗂️🍦💸 are portable and stack on anything at ×1. Both events still cost energy.<br>
+ <b>2. Sequence.</b> Every event <b>leaves a mood</b> (⚡😵💪🥰😤😌🤢). Events list the moods they love (gold ✨) and hate (red ✗). While dragging, <span style="background:#fde7a6">gold slots</span> mean a combo. Combos are ×1.5 and count as 2 prep.<br>
+ <b>3. Prep for threats.</b> Red dashed pins are threats. Each needs N prep of one type (📚👑👯💕🌿) <b>before</b> it hits. Prep comes from events with that icon, and gets used up.<br>
+ <b>4. Energy.</b> Each day has ⚡${ENERGY}. Coffee and naps refill. Going negative halves events and costs 🌿.<br>
+ <b>📈 Synergies (the roguelike part).</b> 🔥 <b>Streaks</b>: back-to-back events sharing a category stack +15% each (max +60%); multi-category events (✌️) bridge streaks. 🌈 <b>Well-Rounded</b>: all 5 categories in a day gives +3 to everything that night (dots under each date). 🎓 <b>Levels</b>: each event gives its categories XP; each level is ×1.15 for that category, forever. Buy levels in shops, or pick one after bosses and at Reading Week. 🌱 <b>Habit</b> cards get +1 permanently every time you play them. 💯 Points over 100 become money. Relics push each of these further: build around one.<br>
+ <b>5. Play the day.</b> Press ▶ Play. You draw ${DAYDRAW} cards every morning, new invites show up, and some events add cards to your hand (⏳ this-week-only). Moods fade after a 3h gap and reset overnight (except 🤢 Hungover, which lasts until noon).<br>
+ <b>💸 Money.</b> Dates, brunch, Ubers and yoga cost money. Can't afford it when it happens? Card declined, nothing happens. Earn it from your Saturday shift, allowance, and handled threats. Spend extra on rethinking your hand, coffee, bailing on curses, apology cookies, and shopping between weeks.<br>
+ <b>6. Run.</b> 12 weeks, 4 bosses. Pick cards, relics, shop, rest. Curses clog your deck; schedule them by Sunday or take the hit.</div><div class="foot"><button class="btn" onclick="closeModal()">Got it</button></div>`,true);
+}
+
+/* ================= misc ui ================= */
+let DISMISS=false;
+function openModal(h,dis=false){DISMISS=dis;$('#mbox').innerHTML=h;$('#modal').classList.remove('hidden');}
+function closeModal(){$('#modal').classList.add('hidden');}
+function toast(msg,cls='',ms=2600){const t=document.createElement('div');t.className='toast '+cls;t.textContent=msg;$('#toasts').appendChild(t);while($('#toasts').children.length>4)$('#toasts').firstChild.remove();setTimeout(()=>t.remove(),ms);}
+document.addEventListener('keydown',e=>{
+ if(!S)return;
+ if(e.code==='Space'){if(!$('#modal').classList.contains('hidden'))return;e.preventDefault();if(S.phase==='plan')startDay();else if(S.phase==='play')togglePause();}
+ if(e.key==='Escape'&&DISMISS)closeModal();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.phase==='play'&&S.run&&!S.run.modal){S.run.paused=true;renderHand();}});
+window.addEventListener('resize',()=>{if(!S)return;if(S.phase==='plan')render();else renderCal();});
+showTitle();
+</script>
+</body>
+</html>

@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorority President Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --line:#dadce0; --text:#3c4043; --muted:#70757a; --blue:#1a73e8; --hover:#f1f3f4; --now:#ea4335;
+  --panel:#f8fafd; --title:'Google Sans','Product Sans','Open Sans',Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:var(--text);font-family:Roboto,Arial,sans-serif;overflow:hidden;user-select:none}
+button{font-family:inherit;color:inherit}
+#app{display:grid;grid-template-rows:64px 1fr;height:100vh}
+
+/* ---------- header ---------- */
+header{display:flex;align-items:center;gap:6px;padding:0 12px 0 8px;border-bottom:1px solid var(--line);background:#fff;min-width:0}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:0;background:none;cursor:pointer;display:grid;place-items:center;font-size:18px;color:#5f6368;flex:none}
+.icon-btn:hover{background:var(--hover)}
+.logo{display:flex;align-items:center;gap:8px;margin:0 18px 0 2px;flex:none}
+.logo-ico{width:36px;height:38px;border-radius:6px;background:#fff;border:2px solid #4285f4;position:relative;display:grid;place-items:center;font:500 14px var(--title);color:#1a73e8;padding-top:6px}
+.logo-ico::before{content:"";position:absolute;top:-2px;left:-2px;right:-2px;height:9px;background:#4285f4;border-radius:6px 6px 0 0}
+.logo-txt{font:400 22px var(--title);color:#5f6368;white-space:nowrap}
+.pill{height:36px;padding:0 16px;border:1px solid var(--line);border-radius:18px;background:#fff;cursor:pointer;font:500 14px var(--title);flex:none}
+.pill:hover{background:var(--hover)}
+#monthTitle{font:400 22px var(--title);margin:0 0 0 8px;white-space:nowrap;color:#3c4043}
+.spacer{flex:1}
+.hdr-stat{font:500 13px var(--title);color:#5f6368;padding:6px 12px;border-radius:16px;background:var(--hover);white-space:nowrap}
+#speedStat.hot{background:#fce8e6;color:#c5221f}
+.seg{display:flex;border:1px solid var(--line);border-radius:18px;overflow:hidden;flex:none}
+.seg button{border:0;background:#fff;height:34px;width:40px;cursor:pointer;font-size:14px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:#e8f0fe;color:#1967d2}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#f6aee0,#b67cf5);display:grid;place-items:center;font-size:16px;margin-left:6px;flex:none}
+
+/* ---------- body ---------- */
+#body{display:grid;grid-template-columns:248px 1fr 316px;min-height:0}
+#left{padding:8px 14px 16px 10px;overflow-y:auto;min-height:0}
+#createBtn{display:flex;align-items:center;gap:12px;height:56px;padding:0 24px 0 16px;border-radius:16px;border:0;background:#fff;box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15);font:500 14px var(--title);cursor:pointer;margin:8px 0 16px}
+#createBtn:hover{background:#f6fafe}
+#createBtn .plus{font-size:30px;font-weight:300;line-height:1;background:linear-gradient(135deg,#ea4335,#fbbc04 35%,#34a853 65%,#4285f4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sec-title{font:500 14px var(--title);margin:18px 4px 6px;color:#3c4043;display:flex;justify-content:space-between}
+/* mini month */
+#mini{padding:0 4px}
+.mini-h{font:500 14px var(--title);padding:4px 4px 8px}
+.mini-g{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:10px;row-gap:2px}
+.mini-g .dn{color:var(--muted);font-weight:500;padding:4px 0}
+.mini-g .d{height:24px;line-height:24px;border-radius:50%;font-size:10px;color:#3c4043;position:relative}
+.mini-g .d.other{color:#b0b3b8}
+.mini-g .d.wk{background:#e8f0fe;border-radius:0}
+.mini-g .d.today{background:var(--blue);color:#fff;border-radius:50%;font-weight:700}
+.mini-g .d.maj::after{content:"";position:absolute;bottom:1px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#e67c73}
+/* meters */
+.meter{padding:7px 6px 8px;border-radius:8px;position:relative;transition:background .3s}
+.meter.low{background:#fce8e6;animation:lowpulse 1s infinite}
+@keyframes lowpulse{50%{background:#fad2cf}}
+.mrow{display:flex;align-items:center;gap:10px;font-size:14px}
+.chk{width:18px;height:18px;border-radius:3px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;flex:none;background:var(--mc);border:2px solid var(--mc)}
+.meter .mrow{cursor:pointer;border-radius:6px}
+.meter .mrow:hover .chk{box-shadow:0 0 0 6px rgba(60,64,67,.08)}
+.meter.off .chk{background:#fff;color:transparent}
+.meter.off .mname{color:#9aa0a6}
+.mname{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mval{font:500 14px var(--title);min-width:28px;text-align:right}
+.mbar{height:6px;border-radius:3px;background:#e8eaed;margin:6px 0 0 28px;overflow:hidden}
+.mfill{height:100%;border-radius:3px;transition:width .15s linear}
+.mrate{font-size:11px;color:var(--muted);margin:3px 0 0 28px}
+.float{position:absolute;right:8px;top:2px;font:700 14px var(--title);pointer-events:none;animation:floatup 1.4s ease-out forwards;z-index:5}
+@keyframes floatup{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-30px)}}
+.meter.bump{animation:bump .35s}
+@keyframes bump{40%{transform:scale(1.04)}}
+/* perks */
+.perk{display:flex;gap:10px;align-items:center;font-size:13px;padding:6px 6px;border-radius:8px}
+.perk:hover{background:var(--hover)}
+.perk .pe{font-size:16px;width:18px;text-align:center}
+.perk small{display:block;color:var(--muted);font-size:11px;line-height:1.3}
+.empty{font-size:12px;color:var(--muted);padding:4px 6px}
+
+/* ---------- main calendar ---------- */
+#main{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--line)}
+#dayHeads,#allday{display:grid;grid-template-columns:56px repeat(7,1fr);flex:none}
+#dayHeads{padding-top:8px}
+.dh{text-align:center;border-left:1px solid transparent}
+.dh .dw{font:500 11px var(--title);color:var(--muted);letter-spacing:.8px}
+.dh .dd{font:400 24px var(--title);width:44px;height:44px;line-height:44px;border-radius:50%;margin:2px auto 6px;color:#3c4043}
+.dh.today .dw{color:var(--blue)}
+.dh.today .dd{background:var(--blue);color:#fff}
+.dh.past .dd{color:#9aa0a6}
+.tz{font-size:10px;color:var(--muted);align-self:end;padding:0 0 4px 4px}
+#allday{border-bottom:1px solid var(--line);min-height:26px}
+.adc{border-left:1px solid var(--line);padding:2px 2px 3px;min-width:0}
+.banner{font-size:11px;color:#fff;border-radius:4px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+#gridWrap{flex:1;display:flex;min-height:0;position:relative}
+#gutter{width:56px;flex:none;display:flex;flex-direction:column}
+#gutter div{flex:1;position:relative;font-size:10px;color:var(--muted)}
+#gutter span{position:absolute;right:8px;top:-7px}
+#cols{flex:1;display:grid;grid-template-columns:repeat(7,1fr);min-width:0}
+.daycol{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(to bottom,var(--line) 1px,transparent 1px);background-size:100% calc(100%/16);min-width:0}
+.daycol.brk{background-color:#f6f6f6;background-image:repeating-linear-gradient(45deg,transparent 0 10px,rgba(0,0,0,.025) 10px 20px)}
+.layer{position:absolute;inset:0}
+.layer.slots,.layer.pv{pointer-events:none} /* overlays must not swallow clicks on events below */
+.pastl{position:absolute;left:0;right:0;top:0;background:rgba(241,243,244,.55);pointer-events:none}
+.slot{position:absolute;left:0;width:4px;border-radius:2px;background:rgba(52,168,83,.55);pointer-events:none}
+.slot.syn{left:3px;right:3px;width:auto;background:rgba(251,188,4,.22);border:1px dashed rgba(234,134,0,.8);border-radius:4px}
+.slot.skip{background:rgba(234,67,53,.45)}
+.nowline{position:absolute;left:-1px;right:0;height:2px;background:var(--now);z-index:6;pointer-events:none}
+.nowline::before{content:"";position:absolute;left:-6px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--now)}
+
+.ev{position:absolute;border-radius:6px;color:#fff;font-size:12px;line-height:1.25;padding:3px 6px;overflow:hidden;border:1px solid #fff;cursor:pointer;z-index:2;transition:filter .2s,opacity .2s}
+.ev.movable{cursor:grab}
+.ev .ev-t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1}
+.ev .ev-s{font-size:11px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1}
+.ev .ev-x{font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;z-index:1;margin-top:1px}
+.ev .ev-prog{position:absolute;left:0;right:0;top:0;background:rgba(255,255,255,.22);pointer-events:none}
+.ev.done{opacity:.42;filter:saturate(.55)}
+.ev.active{box-shadow:0 0 0 2px #fff,0 0 12px 3px rgba(26,115,232,.55);animation:act 1s ease-in-out infinite;z-index:3}
+@keyframes act{50%{box-shadow:0 0 0 2px #fff,0 0 4px 1px rgba(26,115,232,.35)}}
+.ev.syn{border:2px solid #fbbc04;box-shadow:0 0 10px rgba(251,188,4,.6)}
+.ev.multi{border:2px dashed #fff}
+.ev.skipped{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.0) 0 6px,rgba(255,255,255,.35) 6px 12px)!important;filter:grayscale(.6)}
+.ev.skipped .ev-t{text-decoration:line-through}
+.ev.preview{opacity:.85;pointer-events:none;z-index:8;border:2px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.ev.preview.bad{background:#9aa0a6!important;border:2px dashed #d93025}
+.pvlabel{position:absolute;left:0;right:0;font:500 11px Roboto;color:#fff;background:#202124;border-radius:4px;padding:3px 6px;z-index:9;pointer-events:none;white-space:normal}
+.pvlabel.ok{background:#188038}.pvlabel.syn{background:#e37400}.pvlabel.skip{background:#c5221f}
+
+/* ---------- right panel / inbox ---------- */
+#right{display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+#right.dropzone{background:#e8f0fe;outline:2px dashed var(--blue);outline-offset:-6px}
+.rp-head{padding:14px 16px 8px;border-bottom:1px solid var(--line);background:#fff}
+.rp-title{font:500 16px var(--title);display:flex;align-items:center;gap:8px}
+#inboxCount{font:500 12px var(--title);background:#e8eaed;border-radius:10px;padding:2px 8px;color:#5f6368}
+#inboxCount.full{background:#fce8e6;color:#c5221f}
+.rp-sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
+#inbox{flex:1;overflow-y:auto;padding:6px 10px 10px}
+.card{background:#fff;border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:8px;padding:8px 10px 7px;margin:8px 0;cursor:grab;position:relative;transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:0 1px 3px rgba(60,64,67,.3),0 2px 6px rgba(60,64,67,.15)}
+.card.new{animation:slidein .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes slidein{from{transform:translateX(60px);opacity:0}}
+.card.urgent{border-color:#f28b82;border-left-color:var(--cc)}
+.card.urgent .cd{color:#d93025;font-weight:700;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.4}}
+.card.lifted{opacity:.35}
+.c-top{display:flex;gap:6px;align-items:flex-start}
+.c-emo{font-size:16px;line-height:18px}
+.c-title{font:500 13px var(--title);flex:1;line-height:1.3}
+.c-x{border:0;background:none;color:#9aa0a6;font-size:18px;line-height:14px;cursor:pointer;padding:2px 4px;border-radius:4px}
+.c-x:hover{background:var(--hover);color:#3c4043}
+.c-meta{font-size:11.5px;color:var(--muted);margin:3px 0 4px 22px}
+.c-chips{margin-left:22px;display:flex;flex-wrap:wrap;gap:4px}
+.chip{font:500 11px var(--title);padding:1px 6px;border-radius:9px;background:color-mix(in srgb,var(--mc) 14%,#fff);color:color-mix(in srgb,var(--mc) 75%,#000);white-space:nowrap}
+.chip.neg{background:#f1f3f4;color:#5f6368}
+.tags{margin:4px 0 0 22px;font-size:10.5px;color:#80868b}
+.pairs{margin:5px 0 0 22px;font-size:11px;color:#5f6368;line-height:1.35;background:#fef7e0;border-radius:6px;padding:3px 7px}
+.pairs b{font-weight:500;color:#b06000}
+/* overlap hints on calendar events while hovering/dragging an invite */
+.ev.hl-syn{outline:3px solid #fbbc04;outline-offset:1px;z-index:5;opacity:1!important;filter:none!important;animation:hlpulse .9s ease-in-out infinite}
+@keyframes hlpulse{50%{outline-color:#fde293}}
+.ev.hl-multi{outline:2px dashed #fbbc04;outline-offset:1px;z-index:5}
+.ev.hl-skip{outline:2px dashed #d93025;outline-offset:1px}
+.ev.hl-dim{opacity:.3}
+.hlb{position:absolute;right:2px;bottom:2px;background:#fbbc04;color:#202124;font-weight:700;font-size:10px;font-family:Roboto,Arial,sans-serif;border-radius:4px;padding:1px 4px;z-index:2;white-space:nowrap;max-width:calc(100% - 4px);overflow:hidden;text-overflow:ellipsis}
+.hlb.skip{background:#d93025;color:#fff}
+.c-foot{display:flex;justify-content:space-between;align-items:center;margin:5px 0 0 22px;gap:6px}
+.badge{font:700 9.5px var(--title);letter-spacing:.4px;color:#c5221f;background:#fce8e6;border-radius:4px;padding:2px 5px}
+.cd{font-size:11px;color:var(--muted);white-space:nowrap;margin-left:auto}
+.c-ttl{height:3px;background:#eceff1;border-radius:2px;margin:6px 0 0 22px;overflow:hidden}
+.c-ttl div{height:100%;background:var(--cc)}
+.piece{display:flex;gap:10px;border-left-width:1px}
+.shape{display:flex;flex-direction:column;gap:2px;flex:none;padding-top:2px}
+.shape i{display:block;width:16px;height:14px;border-radius:3px;background:var(--cc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.35)}
+.pc-body{flex:1;min-width:0}
+.piece .c-meta,.piece .c-chips,.piece .pairs,.piece .c-foot{margin-left:0}
+.piece.cur{border:2px solid var(--cc);box-shadow:0 4px 14px rgba(60,64,67,.18);padding:10px 12px}
+.piece.cur .c-title{font-size:14.5px}
+.piece.cur .shape i{width:20px;height:18px}
+.piece.next{opacity:.7;cursor:default;padding:6px 8px;margin:6px 0}
+.piece.next .shape i{width:10px;height:8px}
+.piece.next .c-title{font-size:12px}
+.piece.hold{border-style:dashed;border-left-style:dashed}
+.piece.next.autoq{opacity:.85;background:repeating-linear-gradient(135deg,#fff 0 8px,#f6f6f6 8px 16px)}
+.autob{font:700 10px var(--title);color:#5f6368;margin-bottom:2px}
+.ev.auto{border-left:5px solid rgba(255,255,255,.9);background-image:repeating-linear-gradient(135deg,transparent 0 10px,rgba(255,255,255,.12) 10px 20px)}
+.fall{position:relative;height:16px;background:#eceff1;border-radius:8px;margin-top:8px;overflow:hidden}
+.fall div{height:100%;transition:width .2s linear,background .3s}
+.fall span{position:absolute;left:8px;top:0;font:500 10.5px/16px Roboto;color:#202124}
+.slotlbl{font:700 10.5px var(--title);letter-spacing:1px;color:#80868b;margin:12px 2px 2px}
+.pacts{display:flex;gap:6px;margin:4px 0}
+.btn.sm{height:30px;padding:0 10px;font-size:12.5px;display:flex;align-items:center;gap:5px}
+.btn:disabled{opacity:.4;cursor:default}
+.holdempty{border:1.5px dashed var(--line);border-radius:8px;padding:12px;text-align:center;font-size:12px;color:var(--muted);margin:6px 0}
+.ev.cursor{opacity:.75;pointer-events:none;z-index:7;border:2px dashed #fff;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.ev.cursor.bad{background:#9aa0a6!important;border-color:#d93025}
+.dh .fill{font:500 10px var(--title);color:#80868b;margin:-4px 0 4px}
+.dh .fill.full{color:#e37400}
+.inbox-empty{text-align:center;color:var(--muted);font-size:13px;padding:40px 10px}
+#synList{border-top:1px solid var(--line);background:#fff;font-size:12px;max-height:40%;overflow-y:auto}
+#synList summary{padding:10px 16px;cursor:pointer;font:500 13px var(--title)}
+#synList .sl{padding:0 16px 12px}
+#synList .sr{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #eee;gap:8px}
+#synList .sr b{font-weight:500}
+#synList .sr span{color:var(--muted);white-space:nowrap}
+
+/* ---------- ghost, popover, toast, dialogs ---------- */
+#ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:100;background:#fff;border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:8px;padding:6px 10px;font:500 12px var(--title);box-shadow:0 8px 24px rgba(0,0,0,.2);white-space:nowrap;transition:opacity .1s}
+body.dragging,body.dragging *{cursor:grabbing!important}
+#pop{position:fixed;z-index:60;width:320px;background:#fff;border-radius:12px;box-shadow:0 24px 38px 3px rgba(0,0,0,.14),0 9px 46px 8px rgba(0,0,0,.12),0 11px 15px -7px rgba(0,0,0,.2);padding:14px 16px 14px}
+.pop-h{display:flex;gap:12px;align-items:flex-start}
+.sq{width:14px;height:14px;border-radius:4px;flex:none;margin-top:5px}
+.pop-t{font:400 18px var(--title);line-height:1.3}
+.pop-d{font-size:13px;color:var(--muted);margin-top:2px}
+.pop-row{margin:10px 0 0 26px;font-size:13px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pop-act{margin:14px 0 0 26px;display:flex;gap:8px}
+.btn{height:36px;padding:0 16px;border-radius:18px;border:1px solid var(--line);background:#fff;cursor:pointer;font:500 14px var(--title);color:#1a73e8}
+.btn:hover{background:#f6fafe}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.primary:hover{background:#1765cc}
+.hidden{display:none!important}
+#toasts{position:fixed;left:24px;bottom:24px;display:flex;flex-direction:column;gap:8px;z-index:70;pointer-events:none}
+.toast{background:#323232;color:#f1f1f1;border-radius:6px;padding:12px 16px;font-size:13.5px;min-width:280px;max-width:420px;box-shadow:0 3px 5px -1px rgba(0,0,0,.2),0 6px 10px rgba(0,0,0,.14);animation:tin .25s ease-out;line-height:1.4}
+.toast.out{animation:tout .3s forwards}
+.toast .from{font-weight:700;color:#8ab4f8}
+.toast .chip{background:rgba(255,255,255,.12);color:#fff}
+@keyframes tin{from{transform:translateY(20px);opacity:0}}
+@keyframes tout{to{transform:translateX(-30px);opacity:0}}
+#overlay{position:fixed;inset:0;background:rgba(32,33,36,.55);display:grid;place-items:center;z-index:80;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.dlg{background:#fff;border-radius:16px;width:min(580px,94vw);max-height:92vh;overflow:auto;box-shadow:0 24px 38px 3px rgba(0,0,0,.14),0 9px 46px 8px rgba(0,0,0,.12);animation:pop .3s cubic-bezier(.2,1.3,.4,1)}
+.dlg.wide{width:min(760px,94vw)}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.band{height:12px}
+.dlg-b{padding:20px 26px 24px}
+.dlg h2{font:400 26px var(--title);margin:0 0 4px;color:#202124}
+.when{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.dlg p{font-size:14.5px;line-height:1.55;color:#3c4043}
+.choice{display:block;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:8px;cursor:pointer;font-size:14px}
+.choice:hover{background:#f6fafe;border-color:#aecbfa}
+.choice .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.perks3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.pcard{border:1px solid var(--line);border-radius:12px;padding:16px 14px;cursor:pointer;background:#fff;text-align:center;transition:transform .15s,box-shadow .15s}
+.pcard:hover{transform:translateY(-4px);box-shadow:0 8px 20px rgba(0,0,0,.12);border-color:#aecbfa}
+.pcard .pe{font-size:34px}
+.pcard b{display:block;font:500 15px var(--title);margin:8px 0 6px}
+.pcard span{font-size:12.5px;color:#5f6368;line-height:1.4}
+.outcome{background:#f1f3f4;border-radius:10px;padding:10px 14px;font-size:14px;margin:10px 0 0}
+.help li{margin:6px 0;font-size:14px;line-height:1.5}
+.hgoal{margin:14px 0 12px;padding:10px 14px;border-radius:10px;background:#fef7e0;color:#3c4043;font-size:15px;line-height:1.4}
+.hrows{display:grid;gap:2px}
+.hrows>div{display:grid;grid-template-columns:28px 1fr;column-gap:10px;padding:6px 4px}
+.hrows i{grid-row:span 2;font-style:normal;font-size:20px;line-height:24px;text-align:center}
+.hrows b{font-size:14.5px;font-weight:600;color:#202124;line-height:20px}
+.hrows span{font-size:13px;color:var(--muted);line-height:18px}
+.hgold{font-style:normal;outline:2px solid #fbbc04;border-radius:3px;padding:0 3px}
+.hkeys{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px 14px;margin-top:12px;padding:10px 12px;border-radius:10px;background:#f8f9fa;font-size:13px;color:#3c4043}
+.hkeys .kbd{margin-right:3px}
+.hkeys small{color:var(--muted);font-size:11.5px}
+.kbd{font:500 11px monospace;background:#f1f3f4;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{background:#f1f3f4;border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font:500 22px var(--title)}
+.stat span{font-size:11px;color:var(--muted)}
+.big-emoji{font-size:54px;text-align:center;margin:4px 0}
+@media (max-width:1200px){#body{grid-template-columns:210px 1fr 290px}.logo-txt{display:none}.hdr-stat#weekStat{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="icon-btn" id="menuBtn" title="How to play">
+      <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#5f6368" d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+    </button>
+    <div class="logo"><div class="logo-ico" id="logoDay">23</div><span class="logo-txt">Calendar</span></div>
+    <button class="pill" id="todayBtn">Today</button>
+    <button class="icon-btn" id="prevBtn" title="Previous week">‹</button>
+    <button class="icon-btn" id="nextBtn" title="Next week">›</button>
+    <h1 id="monthTitle">August 2026</h1>
+    <div class="spacer"></div>
+    <div class="hdr-stat" id="weekStat">Week 1 of 33</div>
+    <div class="hdr-stat" id="speedStat" title="Time flies when you're president">⏱ 1.0×</div>
+    <div class="seg" id="speedSeg">
+      <button data-sp="0" title="Pause (Space)">⏸</button>
+      <button data-sp="1" class="on" title="Normal (1)">▶</button>
+      <button data-sp="2" title="Fast (2)">⏩</button>
+      <button data-sp="3" title="Faster (3)">⏭</button>
+    </div>
+    <button class="icon-btn" id="muteBtn" title="Sound">🔊</button>
+    <div class="avatar" title="Madam President">👑</div>
+  </header>
+  <div id="body">
+    <aside id="left">
+      <button id="createBtn"><span class="plus">+</span> Create</button>
+      <div id="mini"></div>
+      <div class="sec-title">My calendars</div>
+      <div id="meters"></div>
+      <div class="sec-title"><span>Perks</span></div>
+      <div id="perks"></div>
+    </aside>
+    <main id="main">
+      <div id="dayHeads"></div>
+      <div id="allday"></div>
+      <div id="gridWrap"><div id="gutter"></div><div id="cols"></div></div>
+    </main>
+    <aside id="right">
+      <div class="rp-head">
+        <div class="rp-title">🧩 Incoming</div>
+        <div class="rp-sub">Place each piece before it drops. <span class="kbd">←↑↓→</span> move · <span class="kbd">Space</span> place · <span class="kbd">C</span> hold · <span class="kbd">X</span> decline. 📌 pieces get scheduled <i>for</i> you — work around them. Book 9am–9pm solid for a 🧱 Perfect Day.</div>
+      </div>
+      <div id="inbox"></div>
+      <details id="synList"><summary>✨ Synergy cheat sheet</summary><div class="sl"></div></details>
+    </aside>
+  </div>
+</div>
+<div id="toasts"></div>
+<div id="overlay" class="hidden"></div>
+<div id="pop" class="hidden"></div>
+<div id="ghost" class="hidden"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   DATA
+   ===================================================================== */
+const M = ['C','P','S','B','H'];
+const MINFO = {
+  C:{name:'Class',            emoji:'📚', color:'#039be5'},
+  P:{name:'President Duties', emoji:'👑', color:'#8e24aa'},
+  S:{name:'Friends & Social', emoji:'💅', color:'#e67c73'},
+  B:{name:'Boyfriend',        emoji:'💕', color:'#d50000'},
+  H:{name:'Health',           emoji:'🫀', color:'#33b679'},
+};
+// Per waking game-hour. Tuned so an instant-reflex greedy bot dies mid-spring without synergies/perks.
+const BASE_DECAY = {C:.46, P:.53, S:.50, B:.50, H:.43};
+const WD=[1,2,3,4,5], WE=[0,6];
+
+const DAY0 = new Date(2026,7,23); // Sunday, Aug 23 2026
+const D = (y,m,d)=>Math.round((new Date(y,m-1,d)-DAY0)/864e5);
+const dateOf = d=>new Date(2026,7,23+d);
+const rng = (a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r};
+const BREAK_START=D(2026,12,13), SPRING_START=D(2027,1,10), YEAR_END=D(2027,5,9);
+const isBreakDay = d=>(d>=BREAK_START && d<SPRING_START) || d>=YEAR_END;
+
+const NOCLASS = new Set([D(2026,9,7), ...rng(D(2026,11,23),D(2026,11,27)), ...rng(D(2026,12,7),D(2026,12,11)),
+  D(2027,1,18), ...rng(D(2027,3,15),D(2027,3,19)), ...rng(D(2027,5,3),D(2027,5,7))]);
+const NOCHAPTER = new Set([D(2026,11,22), D(2027,3,14)]);
+
+const FALL = [
+  {code:'ECON 201',  title:'ECON 201: Intro to Money (ironic)', days:[1,3,5], start:9,  dur:1},
+  {code:'PSYCH 110', title:'PSYCH 110: Why Is Everyone Like This', days:[2,4], start:11, dur:2},
+  {code:'STAT 250',  title:'STAT 250: Lies & Statistics', days:[1,3], start:14, dur:1},
+];
+const SPRING = [
+  {code:'COMM 300',  title:'COMM 300: Public Speaking (dread)', days:[1,3,5], start:10, dur:1},
+  {code:'ARTH 101',  title:'ART HIST 101: The "Easy A" (lie)', days:[2,4], start:13, dur:2},
+  {code:'BIO 115',   title:'BIO 115: Plants??', days:[1,3], start:15, dur:1},
+];
+// [day, start, dur, title, type]
+const EXAMS = [
+  [D(2026,10,12),19,2,'ECON Midterm','mid'],[D(2026,10,14),19,2,'PSYCH Midterm','mid'],[D(2026,10,15),19,2,'STAT Midterm','mid'],
+  [D(2026,12,7),9,3,'ECON FINAL','fin'],[D(2026,12,9),13,3,'PSYCH FINAL','fin'],[D(2026,12,10),9,3,'STAT FINAL','fin'],
+  [D(2027,3,1),19,2,'COMM Midterm (a speech)','mid'],[D(2027,3,3),19,2,'ART HIST Midterm','mid'],[D(2027,3,4),19,2,'BIO Midterm','mid'],
+  [D(2027,5,3),9,3,'COMM FINAL','fin'],[D(2027,5,5),13,3,'ART HIST FINAL','fin'],[D(2027,5,6),9,3,'BIO FINAL','fin'],
+];
+const BANNERS = [
+  [D(2026,8,24),D(2026,8,24),'First day of classes','#039be5'],
+  [D(2026,9,5),D(2026,9,5),'BID DAY 🎉','#e67c73'],
+  [D(2026,9,7),D(2026,9,7),'Labor Day · no class','#616161'],
+  [D(2026,10,3),D(2026,10,3),'Homecoming 🏈','#f4511e'],
+  [D(2026,10,12),D(2026,10,16),'Midterms 😰','#3f51b5'],
+  [D(2026,10,31),D(2026,10,31),'Halloween 🎃','#ef6c00'],
+  [D(2026,11,22),D(2026,11,28),'Thanksgiving Break 🦃','#616161'],
+  [D(2026,12,7),D(2026,12,11),'FINALS 💀','#3f51b5'],
+  [D(2026,12,13),D(2027,1,9),'Winter Break ❄️','#616161'],
+  [D(2027,1,10),D(2027,1,10),'Spring semester','#039be5'],
+  [D(2027,1,18),D(2027,1,18),'MLK Day · no class','#616161'],
+  [D(2027,2,14),D(2027,2,14),"Valentine's 💘",'#d50000'],
+  [D(2027,3,1),D(2027,3,5),'Midterms 😰','#3f51b5'],
+  [D(2027,3,13),D(2027,3,21),'Spring Break 🌴','#0b8043'],
+  [D(2027,4,10),D(2027,4,10),'Spring Formal 💃','#8e24aa'],
+  [D(2027,4,25),D(2027,4,25),'Chapter Elections 🗳️','#8e24aa'],
+  [D(2027,5,3),D(2027,5,7),'FINALS 💀','#3f51b5'],
+  [D(2027,5,8),D(2027,5,8),'Last day 🎓','#0b8043'],
+];
+
+// Invite pool. t=title e=emoji d=hours eff=total meter change, tags drive synergies,
+// cons={days,h0(earliest start),h1(latest end)}, ttl=hours to RSVP, req=penalty if it expires.
+const POOL = [
+  // CLASS
+  {id:'pset', t:'Problem Set 4 (due "Friday")', e:'📝', d:2, eff:{C:14,H:-2}, tags:['study'], ttl:60, req:{C:-12}},
+  {id:'lib', t:'Library grind sesh (3rd floor, silent)', e:'📚', d:2, eff:{C:12,S:-2}, tags:['study']},
+  {id:'office', t:'Office hours: "will this be on the test?"', e:'🙋‍♀️', d:1, eff:{C:9}, tags:['office'], cons:{days:WD,h0:13,h1:17}},
+  {id:'group', t:'Group project: carry 3 men named Tyler', e:'👥', d:2, eff:{C:12,S:2,H:-3}, tags:['study'], ttl:72, req:{C:-10,S:-4}},
+  {id:'read', t:'Read the actual textbook (??)', e:'📖', d:1, eff:{C:7}, tags:['study']},
+  {id:'paper', t:'10-page paper (start it. please.)', e:'💻', d:3, eff:{C:20,H:-5,S:-3}, tags:['study'], ttl:96, req:{C:-18}},
+  {id:'quiz', t:'Online quiz (open note, right?)', e:'🧠', d:1, eff:{C:8}, tags:['phone'], ttl:36, req:{C:-8}},
+  {id:'tutor', t:'Tutor session ($60/hr, Dad pays)', e:'🧑‍🏫', d:1, eff:{C:10,B:-1}, tags:['study'], cons:{days:WD,h0:15,h1:21}},
+  // PRESIDENT
+  {id:'exec', t:'Exec board meeting', e:'👑', d:2, eff:{P:14,S:-2}, tags:['pres'], ttl:72, req:{P:-12}, cons:{days:WD,h0:17,h1:23}},
+  {id:'groupme', t:'Answer 47 unread GroupMe messages', e:'💬', d:1, eff:{P:7,H:-1}, tags:['phone']},
+  {id:'nationals', t:'Nationals HQ compliance Zoom', e:'🏛️', d:1, eff:{P:11,H:-2}, tags:['phone'], ttl:48, req:{P:-14}, cons:{days:WD,h0:9,h1:17}},
+  {id:'hummus', t:'Mediate The Great Hummus Incident', e:'🧆', d:1, eff:{P:9,S:-2}, tags:['pres']},
+  {id:'pancake', t:'Plan philanthropy pancake breakfast', e:'🥞', d:3, eff:{P:18,S:3,H:-3}, tags:['pres']},
+  {id:'standards', t:'Standards: who posted THAT story', e:'📸', d:1, eff:{P:10,S:-4}, tags:['pres'], ttl:48, req:{P:-10}},
+  {id:'insta', t:'Chapter Instagram photoshoot', e:'📷', d:2, eff:{P:10,S:6}, tags:['pres'], cons:{h0:10,h1:19}},
+  {id:'housing', t:'Email housing corp about the mold (again)', e:'📧', d:1, eff:{P:7}, tags:['phone']},
+  {id:'budget', t:'Budget mtg: treasurer says we have $14', e:'💸', d:1, eff:{P:9,C:1}, tags:['pres']},
+  {id:'workshop', t:'Recruitment workshop (chant practice)', e:'🎀', d:3, eff:{P:16,S:4,H:-4}, tags:['pres'], cons:{days:WE,h0:10,h1:20}},
+  {id:'crisis', t:'Sister in crisis (crying, in your room)', e:'🚨', d:1, eff:{P:10,S:3,H:-3}, tags:['pres'], ttl:10, req:{P:-10,S:-6}, cons:{h0:20,h1:24}},
+  // SOCIAL
+  {id:'mixer', t:'Frat mixer: "Anything But Clothes"', e:'🍻', d:3, eff:{S:16,P:3,H:-6,B:-8}, tags:['party'], cons:{days:[4,5,6],h0:20,h1:24}},
+  {id:'wine', t:'Wine & Bachelor night', e:'🍷', d:2, eff:{S:12,H:-1}, tags:['social'], cons:{h0:19,h1:24}},
+  {id:'brunch', t:'Bottomless brunch', e:'🥂', d:2, eff:{S:12,H:-2}, tags:['food'], cons:{days:WE,h0:9,h1:15}},
+  {id:'darty', t:"Darty (it's a DAY party, Mom)", e:'☀️', d:3, eff:{S:18,H:-8,B:-4}, tags:['party'], cons:{days:[6],h0:11,h1:19}},
+  {id:'bday', t:"Your little's birthday dinner", e:'🎂', d:2, eff:{S:12,P:3}, tags:['food'], ttl:60, req:{S:-10,P:-3}, cons:{h0:18,h1:23}},
+  {id:'target', t:'Target run (for "one thing")', e:'🎯', d:1, eff:{S:8,H:1}, tags:['social']},
+  {id:'grwm', t:'GRWM for 2 hrs (event is 1 hr)', e:'💄', d:2, eff:{S:10}, tags:['social']},
+  {id:'crawl', t:'Bar crawl (theme: "dads")', e:'🍸', d:3, eff:{S:15,H:-9}, tags:['party'], cons:{days:[4,5,6],h0:20,h1:24}},
+  {id:'coffee', t:'Coffee w/ high school bestie', e:'☕', d:1, eff:{S:8}, tags:['food']},
+  {id:'tiktok', t:'Film a TikTok dance (14 takes)', e:'🤳', d:1, eff:{S:7,P:2}, tags:['phone']},
+  // BOYFRIEND
+  {id:'date', t:"Date night (he picked Applebee's)", e:'🍝', d:3, eff:{B:18,S:-2}, tags:['bf'], cons:{h0:18,h1:24}},
+  {id:'facetime', t:'FaceTime Brayden', e:'📱', d:1, eff:{B:8}, tags:['phone']},
+  {id:'pickle', t:'Watch him play intramural pickleball', e:'🏓', d:2, eff:{B:12,S:3,H:-1}, tags:['bf'], cons:{days:WD,h0:17,h1:22}},
+  {id:'hisformal', t:"His frat's formal (you're the date)", e:'🕺', d:4, eff:{B:20,S:8,H:-6,P:-3}, tags:['party'], ttl:84, req:{B:-18}, cons:{days:[5,6],h0:19,h1:24}},
+  {id:'talk', t:'Brayden: "we need to talk"', e:'😬', d:1, eff:{B:10,H:-3}, tags:['bf'], ttl:14, req:{B:-20}},
+  {id:'resume', t:'Fix his resume ("Excel: expert")', e:'📄', d:1, eff:{B:8,C:-1}, tags:['bf']},
+  {id:'movie', t:'Movie night at his place (he falls asleep)', e:'🍿', d:2, eff:{B:12,H:2}, tags:['bf'], cons:{h0:19,h1:24}},
+  {id:'mom', t:'FaceTime his mom (be charming)', e:'👩', d:1, eff:{B:12,H:-2}, tags:['phone'], ttl:48, req:{B:-12}},
+  {id:'game', t:'Watch The Game™ with his roommates', e:'🏈', d:3, eff:{B:14,S:2,H:-2}, tags:['bf'], cons:{days:WE,h0:12,h1:23}},
+  // HEALTH
+  {id:'gym', t:'Gym (leg day, sadly)', e:'🏋️‍♀️', d:1, eff:{H:10}, tags:['gym']},
+  {id:'yoga', t:"Hot yoga (it's 105°)", e:'🧘‍♀️', d:1, eff:{H:9,S:2}, tags:['gym']},
+  {id:'nap', t:'Nap (non-negotiable)', e:'😴', d:2, eff:{H:12}, tags:['rest']},
+  {id:'therapy', t:'Therapy (she gets it)', e:'🛋️', d:1, eff:{H:14}, tags:['therapy'], ttl:72, cons:{days:WD,h0:9,h1:18}},
+  {id:'mealprep', t:"Meal prep (it's just rice)", e:'🍚', d:1, eff:{H:8}, tags:['food']},
+  {id:'doctor', t:"Doctor appt (it's mono, isn't it)", e:'🩺', d:1, eff:{H:16}, tags:['doctor'], ttl:48, req:{H:-12}, cons:{days:WD,h0:9,h1:16}},
+  {id:'skincare', t:'12-step skincare & bed rot', e:'🧴', d:1, eff:{H:7,S:-1}, tags:['rest']},
+  {id:'pilates', t:'Reformer Pilates ($42, worth it)', e:'🤸‍♀️', d:1, eff:{H:10}, tags:['gym']},
+  {id:'bed', t:'Go to bed at 10pm (unheard of)', e:'🛌', d:2, eff:{H:15,S:-3}, tags:['rest'], cons:{h0:22,h1:24}},
+  {id:'walk', t:'Walk to get a matcha', e:'🍵', d:1, eff:{H:5,S:2}, tags:['gym']},
+];
+
+// Overlap two events with these tags for a multiplier on their positive effects.
+const SYN = [
+  {a:'phone',  b:['lecture','gym','food','rest','social','party','office','bf'], n:'Multitasking 📱', m:.85},
+  {a:'study',  b:['bf'],      n:'Study Date 📚💕', m:1.3},
+  {a:'study',  b:['social'],  n:'Study Group 👯', m:1.2},
+  {a:'study',  b:['food'],    n:'Snack-Fueled Cram 🍟', m:1.15},
+  {a:'gym',    b:['social'],  n:'Hot Girl Walk 💅', m:1.35},
+  {a:'gym',    b:['bf'],      n:'Couples Workout 💪', m:1.3},
+  {a:'food',   b:['pres'],    n:'Working Brunch 🥐', m:1.3},
+  {a:'food',   b:['bf'],      n:'Brunch Date 🥞', m:1.3},
+  {a:'food',   b:['social'],  n:'Girl Dinner 🍽️', m:1.25},
+  {a:'rest',   b:['bf'],      n:'Netflix & Chill 🍿', m:1.3},
+  {a:'rest',   b:['social'],  n:'Rotting Together 🛌', m:1.25},
+  {a:'party',  b:['bf'],      n:'Plus-One 🕺', m:1.2, bonus:{B:10}},
+  {a:'party',  b:['pres'],    n:'Rush Recon 🕵️‍♀️', m:1.2},
+  {a:'social', b:['pres'],    n:'Sisterhood Bonding 🫶', m:1.2},
+  {a:'lecture',b:['bf'],      n:'Sitting Together in Lecture 🥺', m:1.15},
+];
+
+const PERKS = [
+  {id:'stanley', n:'Stanley Cup Era', e:'🥤', d:'Health drains 30% slower.', f:m=>m.decay.H*=.7},
+  {id:'admin', n:'Group Chat Admin', e:'💬', d:'#phone events are 40% more effective.', f:m=>m.tagEff.phone=(m.tagEff.phone||1)*1.4},
+  {id:'mce', n:'Main Character Energy', e:'✨', d:'All synergy bonuses +25%.', f:m=>m.synBonus+=.25},
+  {id:'soft', n:'Soft Launch', e:'💕', d:'Boyfriend drains 30% slower.', f:m=>m.decay.B*=.7},
+  {id:'deleg', n:'Delegation Queen', e:'👑', d:'President Duties drain 30% slower.', f:m=>m.decay.P*=.7},
+  {id:'itgirl', n:'It Girl', e:'💅', d:'Social drains 30% slower.', f:m=>m.decay.S*=.7},
+  {id:'weapon', n:'Academic Weapon', e:'📚', d:'Class drains 30% slower.', f:m=>m.decay.C*=.7},
+  {id:'rmp', n:'Rate My Professor Premium', e:'🎓', d:'#study events +35%, lectures +50%.', f:m=>{m.tagEff.study=(m.tagEff.study||1)*1.35;m.tagEff.lecture=(m.tagEff.lecture||1)*1.5}},
+  {id:'trust', n:'Trust Fund', e:'💳', d:'Skipping lectures & chapter costs half.', f:m=>m.skipMult*=.5},
+  {id:'zero', n:'Inbox Zero', e:'📥', d:'Dropped REQUIRED pieces hurt 50% less.', f:m=>{m.missMult*=.5}},
+  {id:'melatonin', n:'Melatonin Gummies', e:'🌙', d:'Overnight Health recovery 4 → 10.', f:m=>m.nightRegen+=6},
+  {id:'hotgirl', n:'Hot Girl Era', e:'🏋️‍♀️', d:'#gym events +40% and also give +3 Social.', f:m=>{m.tagEff.gym=(m.tagEff.gym||1)*1.4;m.gymSocial+=3}},
+  {id:'yapper', n:'Professional Yapper', e:'🗣️', d:'All 1-hour events +25%.', f:m=>m.oneHour*=1.25},
+  {id:'golden', n:'Golden Retriever BF', e:'🐶', d:'#bf events never drain your other calendars.', f:m=>m.bfNoNeg=true},
+  {id:'liver', n:'Iron Liver', e:'🍾', d:'#party events drain half as much Health.', f:m=>m.partyH*=.5},
+  {id:'planner', n:'Color-Coded Planner', e:'🗓️', d:'Plan 2 weeks ahead. RSVP windows +50%.', f:m=>{m.lookahead=2;m.ttlMult*=1.5}},
+  {id:'slow', n:'Slow Burn', e:'🕯️', d:'Pieces take 40% longer to drop.', f:m=>m.fallMult*=1.4},
+  {id:'perfect', n:'Type A', e:'🧱', d:'Perfect Day bonus doubled.', f:m=>m.perfectMult*=2},
+  {id:'chill', n:'Unbothered', e:'🧘‍♀️', d:'Every calendar drains 10% slower.', f:m=>{for(const k of M)m.decay[k]*=.9}},
+];
+
+const MAJORS = [
+  {id:'intro', day:0, title:'Congratulations, Madam President 👑', color:'#8e24aa',
+   text:`You won the chapter election by four votes (two of them were yours, somehow). You have a 3.4 GPA, 112 sisters, a boyfriend named Brayden, and a resting heart rate of 104.<br><br>Keep all five calendars above zero until May. Easy.`,
+   choices:[{label:"Let's go girls 💅", eff:{}}], perk:true},
+  {id:'bid', day:D(2026,9,5), title:'BID DAY 🎉', color:'#e67c73',
+   text:'80 new members are sprinting across the quad screaming. Someone has a megaphone. It might be you.',
+   choices:[{label:'Scream-cry with every single new member', eff:{P:18,S:10,H:-14}},
+            {label:'Delegate to the VP of Recruitment', eff:{P:6,H:4}},
+            {label:'Bring Brayden to hold the banner', eff:{P:8,B:12,S:-4}}], perk:true},
+  {id:'hoco', day:D(2026,10,3), title:'HOMECOMING 🏈', color:'#f4511e',
+   text:"The float is due at 9am. It is currently a pile of tissue paper and a dream. Brayden wants to tailgate. Your bed is calling.",
+   choices:[{label:'Build the float (all-nighter, hot glue burns)', eff:{P:15,S:10,H:-15}},
+            {label:'Tailgate with Brayden', eff:{B:15,S:8,C:-6}},
+            {label:'Sleep through the entire thing', eff:{H:16,P:-10,S:-8}}], perk:true},
+  {id:'mid1', day:D(2026,10,11), title:'MIDTERMS WEEK 😰', color:'#3f51b5',
+   text:'Your professors have coordinated against you. Three evening exams this week. Exams can\'t be skipped or double-booked.',
+   choices:[{label:'Lock in. Delete TikTok (temporarily).', eff:{C:6,S:-6}, spawn:['lib','read','pset']},
+            {label:'Vibes-based studying', eff:{S:6,C:-4}}]},
+  {id:'hween', day:D(2026,10,31), title:'HALLOWEEN 🎃', color:'#ef6c00',
+   text:'The group chat has 400 unread messages about the group costume. Brayden has proposed a couples costume. You have 6 hours.',
+   choices:[{label:'Group costume: 12 matching Minions', eff:{S:16,P:6,H:-6}},
+            {label:'Couples costume with Brayden (Barbie & Ken)', eff:{B:18,S:-4}},
+            {label:'Stay in, hand out full-size candy bars', eff:{H:14,S:-10}}]},
+  {id:'tgiving', day:D(2026,11,22), title:'THANKSGIVING BREAK 🦃', color:'#795548',
+   text:'No classes this week. Your mom has asked if Brayden is coming. Uncle Rick has "some thoughts" he\'s been saving.',
+   choices:[{label:'Bring Brayden home (Uncle Rick will talk politics)', eff:{B:18,H:-10}},
+            {label:'Go home alone & sleep 14 hours a day', eff:{H:24,B:-10}},
+            {label:'Host Friendsgiving for the chapter', eff:{S:15,P:10,H:-6,B:-5}}], perk:true},
+  {id:'fin1', day:D(2026,12,6), title:'FINALS WEEK 💀', color:'#3f51b5',
+   text:'No lectures. Three finals. The library is open 24 hours and smells like Red Bull and despair.',
+   choices:[{label:'Make a color-coded study schedule', eff:{C:8,H:-4}, spawn:['lib','pset','read']},
+            {label:'Pray', eff:{H:6,C:-3}}]},
+  {id:'winter', day:BREAK_START, title:'WINTER BREAK ❄️', color:'#4285f4',
+   text:'Fall semester: survived. Four weeks at home, where your mom asks if you\'re "eating enough" and Brayden texts "u up" from Aspen. Everything recovers a little.',
+   choices:[{label:'Ski trip with his family', eff:{B:22,H:6,S:4,C:8,P:8}},
+            {label:'Full hibernation', eff:{H:30,B:6,S:6,C:8,P:8}},
+            {label:'Plan spring recruitment from your childhood bedroom', eff:{P:26,H:6,S:6,B:4,C:8}}], perk:true, after:'winter'},
+  {id:'val', day:D(2027,2,14), title:"VALENTINE'S DAY 💘", color:'#d50000',
+   text:'It is February 14th. Brayden has said the words "I have something planned," which has historically meant nothing.',
+   choices:[{label:'Fancy dinner (he booked Olive Garden)', eff:{B:18,C:-3}},
+            {label:"Galentine's with the girls", eff:{S:18,B:-10}},
+            {label:'Let HIM plan it for once (🎲 gamble)', gamble:[
+              {eff:{B:30,S:4}, msg:'He rented out a planetarium?? Who IS he.'},
+              {eff:{B:-14}, msg:'He got you a gas station rose and a Monster Energy.'}]}], perk:true},
+  {id:'mid2', day:D(2027,2,28), title:'SPRING MIDTERMS 😰', color:'#3f51b5',
+   text:'It\'s happening again. Three evening exams. One of them is a speech.',
+   choices:[{label:'Lock in (again)', eff:{C:6,S:-6}, spawn:['lib','read','group']},
+            {label:'Manifest an A', eff:{S:4,H:4,C:-4}}]},
+  {id:'sb', day:D(2027,3,13), title:'SPRING BREAK 🌴', color:'#0b8043',
+   text:'No classes next week. The chapter is going to Cabo. Brayden\'s frat is going to Panama City Beach. Your inbox is going to keep going.',
+   choices:[{label:'Cabo with the chapter', eff:{S:24,P:8,H:-14,B:-10}},
+            {label:'PCB with Brayden', eff:{B:24,H:-10}},
+            {label:'Stay on campus & catch up on literally everything', eff:{C:12,H:12,S:-14}}], perk:true},
+  {id:'formal', day:D(2027,4,10), title:'SPRING FORMAL 💃', color:'#8e24aa',
+   text:'You booked the venue in October. The DJ cancelled this morning. Your dress is perfect. Brayden\'s tie is "teal-ish."',
+   choices:[{label:'Micromanage the perfect formal', eff:{P:20,H:-10}},
+            {label:'Brayden is the date of the century', eff:{B:16,S:8}},
+            {label:'Legendary afterparty', eff:{S:22,H:-14,P:-5}}], perk:true},
+  {id:'elect', day:D(2027,4,25), title:'CHAPTER ELECTIONS 🗳️', color:'#8e24aa',
+   text:'Time to pass the crown. The two candidates are Ashley (ruthless) and Madison (cried at a candle).',
+   choices:[{label:'Quietly endorse Ashley', eff:{P:15,S:-6}},
+            {label:'Let democracy happen', eff:{S:12,P:-6}}]},
+  {id:'fin2', day:D(2027,5,2), title:'FINALS (AGAIN) 💀', color:'#3f51b5',
+   text:'The last week. Three finals between you and summer. You can see the light. It is a library lamp.',
+   choices:[{label:'One last lock-in', eff:{C:8,H:-4}, spawn:['lib','pset','read']},
+            {label:'Senioritis (you are a junior)', eff:{S:6,C:-4}}]},
+  {id:'end', day:YEAR_END, win:true},
+];
+
+const TEXTS = [
+  ['Kaylee 💗','is it giving formal or semi-formal'],['Brayden','wyd'],['Brayden','u mad?'],['Mom','Call me when you get a chance. Not urgent. Call me.'],
+  ['Nationals HQ','Friendly reminder: no candles in the house. This is the third reminder.'],['Treasurer','so we have $14'],
+  ['Madison','i think i left my retainer in the chapter room'],['Ashley','I have some notes on the meeting.'],
+  ['Unknown','hey this is Tyler from group project, did u do the slides'],['Kaylee 💗','who took the good glue gun'],
+  ['Brayden','my mom says hi 🙂'],['Sister Chat (112)','🚨 WHO PARKED IN THE FIRE LANE'],['Professor Hall','Per my last email.'],
+  ['Brayden','do u want to get food or'],['Your Little','omg i love u so much ur literally my mom'],['Grandma','Is this how I send a text'],
+  ['Campus Health','Your appointment reminder: you have not made one.'],['Madison','can we push exec to tmrw'],['Rush Chair','we need 40 more balloons by noon'],
+  ['Venmo','Ashley requested $11.50 for "pizza (u ate 3)"'],['Brayden','what does "fine" mean'],
+];
+
+const LOSE = {
+  C:{t:'ACADEMIC PROBATION 📉', e:'📉', x:'Your GPA dipped below the chapter minimum. Nationals has "concerns." You have been asked to step down "to focus on yourself."'},
+  P:{t:'IMPEACHED 👑💔', e:'🗳️', x:'The chapter held an emergency vote while you were at Pilates. Ashley is president now. Ashley.'},
+  S:{t:'SOCIALLY EXILED 🥀', e:'🥀', x:'Your sisters made a new group chat without you. It is called "the real chat."'},
+  B:{t:'DUMPED 💔', e:'💔', x:'Brayden said you\'re "married to the sorority." He\'s dating a Tri-Something now. She has a podcast.'},
+  H:{t:'MONO 🤒', e:'🤒', x:'You fell asleep standing up at a philanthropy event. Doctor\'s orders: six weeks of bed rest and no phone.'},
+};
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const $ = s=>document.querySelector(s);
+const el = (tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'], DOWS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmtH = h=>{h=((h%24)+24)%24; return h===0?'12am':h===12?'12pm':h<12?h+'am':(h-12)+'pm'};
+function fmtRange(s,d){const a=fmtH(s),b=fmtH(s+d);return (a.slice(-2)===b.slice(-2)?a.slice(0,-2):a)+' – '+b}
+const longDate = d=>{const x=dateOf(d);return `${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][x.getDay()]}, ${MONTHS[x.getMonth()]} ${x.getDate()}`};
+const absS = e=>e.day*24+e.start, absE = e=>absS(e)+e.dur;
+const overlap = (a,b)=>a.day===b.day && absS(a)<absE(b) && absS(b)<absE(a);
+const catOf = eff=>{let best='C',bv=-1e9;for(const m of M){if((eff[m]||0)>bv){bv=eff[m]||0;best=m}}return best};
+function chips(eff){return M.filter(m=>eff[m]).map(m=>{const v=Math.round(eff[m]);return `<span class="chip ${v<0?'neg':''}" style="--mc:${MINFO[m].color}">${v>0?'+':''}${v}${MINFO[m].emoji}</span>`}).join('')}
+function consText(c){
+  if(!c) return ''; const s=[];
+  if(c.days){const k=c.days.join(',');s.push(k==='1,2,3,4,5'?'Weekdays':k==='0,6'?'Weekends':c.days.map(d=>DOWS[d]).join('/'))}
+  if(c.h0!=null||c.h1!=null){const a=c.h0??8,b=c.h1??24;s.push(b===24&&a>8?'after '+fmtH(a):a===8?'before '+fmtH(b):fmtH(a)+'–'+fmtH(b))}
+  return s.join(' · ');
+}
+function fmtLeft(h){if(h<1)return '<1h';const d=Math.floor(h/24),r=Math.floor(h%24);return d?`${d}d ${r}h`:`${r}h`}
+const rand=(a,b)=>a+Math.random()*(b-a);
+function pickW(arr,w){let t=w.reduce((a,b)=>a+b,0),r=Math.random()*t;for(let i=0;i<arr.length;i++){r-=w[i];if(r<=0)return arr[i]}return arr[arr.length-1]}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- audio ---------- */
+let AC=null, muted=false;
+function tone(f=660,d=.08,type='sine',v=.04,slide=0){
+  if(muted) return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);
+    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
+}
+const SFX={
+  card:()=>{tone(1046,.05,'sine',.03);setTimeout(()=>tone(1568,.09,'sine',.03),55)},
+  place:()=>tone(523,.08,'triangle',.06,1.5),
+  syn:()=>[659,784,988,1318].forEach((f,i)=>setTimeout(()=>tone(f,.12,'triangle',.05),i*60)),
+  bad:()=>tone(160,.14,'sawtooth',.03),
+  miss:()=>tone(330,.3,'square',.025,.5),
+  warn:()=>{tone(880,.1,'square',.02);setTimeout(()=>tone(880,.1,'square',.02),160)},
+  major:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.2,'triangle',.05),i*90)),
+  done:()=>tone(784,.06,'sine',.025),
+  lose:()=>[392,330,262,196].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.06),i*180)),
+};
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+let S;
+const defMods=()=>({decay:{C:1,P:1,S:1,B:1,H:1}, eff:{C:1,P:1,S:1,B:1,H:1}, tagEff:{}, synBonus:0, skipMult:1, missMult:1,
+  nightRegen:4, oneHour:1, bfNoNeg:false, partyH:1, ttlMult:1, lookahead:1, gymSocial:0, fallMult:1, perfectMult:1});
+
+function newGame(){
+  S={t:8, activeH:0, nextText:6, events:[], queue:[], cur:null, hold:null, holdUsed:false, curTimer:0, curTimerMax:1,
+     cursor:null, perks:[], mods:defMods(),
+     meters:{C:65,P:65,S:65,B:65,H:65}, paused:false, speed:1, viewWeek:0, curWeek:0, curDay:0,
+     fired:new Set(), gen:new Set(), uid:0, stats:{done:0,syn:0,skip:0,miss:0,declined:0,perfect:0}, over:false, modal:false, low:{}};
+  genWeek(0); genWeek(1);
+  S.queue=['groupme','lib','date'].map(makeCard);
+  advancePiece(true);
+  setSpeedUI();
+  renderAll();
+}
+const playedWeek = ()=>{const w=Math.floor(S.t/24/7);return w<16?w:Math.max(16,w-4)};
+const secPerHour = ()=>Math.max(.3, .75*Math.pow(.97, playedWeek()));
+const decayScale = ()=>.8+.02*playedWeek();
+// Waking game-hours the current piece has before it drops off the board.
+const pieceTime = ()=>Math.max(4, 12-.25*playedWeek())*S.mods.fallMult;
+const PERFECT_H0=9, PERFECT_H1=21; // book every hour 9am–9pm for a Perfect Day
+
+/* ---------- fixed events ---------- */
+let EID=0;
+function mkEvent(o){return Object.assign({id:++EID, fixed:false, noSkip:false, skipEff:null, cons:null, req:null, expiresAt:null,
+  links:[], mults:[], mult:1, skipped:false, synBonus:null, applied:{}, done:false, tags:[]}, o, {cat:o.cat||catOf(o.eff)})}
+function genWeek(w){
+  if(S.gen.has(w)) return; S.gen.add(w);
+  for(let d=w*7; d<w*7+7; d++){
+    if(isBreakDay(d)) continue;
+    const dow=d%7, sem=d<BREAK_START?FALL:SPRING;
+    if(!NOCLASS.has(d)) for(const c of sem) if(c.days.includes(dow))
+      S.events.push(mkEvent({title:c.title, short:c.code, emoji:'🎓', dur:c.dur, start:c.start, day:d, fixed:true,
+        eff:{C:c.dur>1?5:3}, skipEff:{C:c.dur>1?-6:-4}, tags:['lecture'], kind:'lecture'}));
+    for(const x of EXAMS) if(x[0]===d)
+      S.events.push(mkEvent({title:x[3], short:x[3], emoji:x[4]==='fin'?'💀':'😰', dur:x[2], start:x[1], day:d, fixed:true, noSkip:true,
+        eff:x[4]==='fin'?{C:22,H:-10}:{C:16,H:-8}, tags:['exam'], kind:'exam', cat:'C'}));
+    if(dow===0 && !NOCHAPTER.has(d))
+      S.events.push(mkEvent({title:'Chapter meeting (mandatory, allegedly)', short:'Chapter', emoji:'🏛️', dur:2, start:19, day:d, fixed:true,
+        eff:{P:10,S:2}, skipEff:{P:-10,S:-2}, tags:['pres'], kind:'chapter'}));
+  }
+  recompute();
+}
+
+/* ---------- synergy / placement rules ---------- */
+function findSyn(a,b){
+  for(const s of SYN){
+    if(a.tags.includes(s.a) && s.b.some(t=>b.tags.includes(t))) return {s,first:a};
+    if(b.tags.includes(s.a) && s.b.some(t=>a.tags.includes(t))) return {s,first:b};
+  }
+  return null;
+}
+const synMult = s=>s.m>1 ? s.m+S.mods.synBonus : s.m;
+const TAGLBL = {study:'📚 studying', bf:'💕 Brayden', social:'💅 hangouts', food:'🍽️ food', gym:'🏋️ workouts', rest:'😴 rest',
+  party:'🍻 parties', pres:'👑 sorority stuff', phone:'📱 phone tasks', lecture:'🎓 lectures', office:'office hours'};
+// Plain-language list of what this card can be stacked on.
+function pairsHtml(tags){
+  if(tags.includes('phone')) return '📱 <b>Multitask:</b> stack on lectures, meals, workouts, hangouts, parties, Brayden (−15% each)';
+  const out=new Set();
+  for(const s of SYN){
+    if(s.m<1) continue;
+    if(tags.includes(s.a)) s.b.forEach(t=>out.add(t));
+    if(s.b.some(t=>tags.includes(t))) out.add(s.a);
+  }
+  out.add('phone');
+  const base=[...out].filter(t=>t!=='phone').map(t=>TAGLBL[t]||t);
+  return base.length?`✨ <b>Stacks with:</b> ${base.join(', ')}, 📱 phone tasks`:'🚫 Needs its own time slot (📱 phone tasks excepted)';
+}
+function recompute(){
+  const live=S.events.filter(e=>absE(e)>S.t-30);
+  for(const e of live){e.links=[];e.mults=[];e.skipped=false;e.synBonus=null}
+  for(let i=0;i<live.length;i++) for(let j=i+1;j<live.length;j++){
+    const a=live[i], b=live[j]; if(!overlap(a,b)) continue;
+    const f=findSyn(a,b);
+    if(f){const m=synMult(f.s);for(const x of [a,b]){x.links.push(f.s.n);x.mults.push(m)} if(f.s.bonus) f.first.synBonus=f.s.bonus}
+    else if(a.fixed&&!a.noSkip&&!b.fixed) a.skipped=true;
+    else if(b.fixed&&!b.noSkip&&!a.fixed) b.skipped=true;
+  }
+  for(const e of live) e.mult=e.mults.length?Math.max(...e.mults):1;
+}
+function consOk(ev,day,start){
+  const c=ev.cons; if(!c) return true;
+  if(c.days && !c.days.includes(day%7)) return false;
+  if(c.h0!=null && start<c.h0) return false;
+  if(c.h1!=null && start+ev.dur>c.h1) return false;
+  return true;
+}
+function canPlace(ev,day,start){
+  const bad=r=>({ok:false,reason:r});
+  const s=day*24+start, e=s+ev.dur;
+  if(start<8||start+ev.dur>24) return bad('Outside waking hours (8am – midnight)');
+  if(isBreakDay(day)) return bad(day>=YEAR_END?'The year is over, babe':"You're home for winter break");
+  if(s<S.t) return bad('That time already happened');
+  if(ev.expiresAt!=null && s>=ev.expiresAt) return bad('Past the RSVP deadline');
+  if(!consOk(ev,day,start)) return bad('Only '+consText(ev.cons));
+  const ov=S.events.filter(x=>x!==ev && x.day===day && absS(x)<e && s<absE(x));
+  for(let h=s;h<e;h++) if(ov.filter(x=>absS(x)<h+1&&h<absE(x)).length>=2) return bad('Triple-booked. Even you have limits.');
+  const notes=[]; let kind='ok';
+  for(const x of ov){
+    if(x.noSkip) return bad(`Can't skip the ${x.title}. Nobody can.`);
+    const f=findSyn(ev,x);
+    if(f){notes.push('✨ '+f.s.n+(f.s.m<1?' (−15% each, saves time)':''));kind='syn'}
+    else if(x.fixed){notes.push('⚠️ Skips '+x.short+' '+chips(x.skipEff));if(kind!=='syn')kind='skip'}
+    else return bad(`Conflicts with "${x.title}" — no synergy`);
+  }
+  return {ok:true,kind,note:notes.join(' · ')};
+}
+function effOf(e){
+  const out={}, md=S.mods;
+  if(e.skipped){for(const m in e.skipEff) out[m]=e.skipEff[m]*md.skipMult; return out}
+  const base={...e.eff};
+  if(e.tags.includes('gym')&&md.gymSocial) base.S=(base.S||0)+md.gymSocial;
+  if(e.synBonus) for(const m in e.synBonus) base[m]=(base[m]||0)+e.synBonus[m];
+  let tagM=1; for(const t of e.tags) if(md.tagEff[t]) tagM*=md.tagEff[t];
+  for(const m in base){
+    let v=base[m];
+    if(v>0) v*=e.mult*md.eff[m]*tagM*(e.dur===1?md.oneHour:1);
+    else { if(md.bfNoNeg&&e.tags.includes('bf')) v=0; if(e.tags.includes('party')&&m==='H') v*=md.partyH; }
+    out[m]=v;
+  }
+  return out;
+}
+
+/* ---------- cards ---------- */
+function earliestSlot(c){
+  const d0=Math.floor(S.t/24);
+  for(let d=d0; d<d0+14; d++){ if(isBreakDay(d)) continue;
+    for(let h=8; h+c.dur<=24; h++){const s=d*24+h; if(s>=S.t && consOk(c,d,h)) return s} }
+  return null;
+}
+const inExamSeason=()=>{const d=Math.floor(S.t/24);return EXAMS.some(x=>x[0]-d>=0&&x[0]-d<=6)};
+// A "piece" is an invite. Pieces wait in S.queue (Next), one is S.cur (falling), one can be S.hold.
+function makeCard(id){
+  let tpl;
+  if(id) tpl=POOL.find(p=>p.id===id);
+  else{
+    const have=new Set([...S.queue,S.cur,S.hold].filter(Boolean).map(c=>c.id)), exam=inExamSeason(), rush=playedWeek()<3;
+    const cand=POOL.filter(p=>!have.has(p.id));
+    tpl=pickW(cand,cand.map(p=>{const cat=catOf(p.eff);let w=1;if(exam&&cat==='C')w*=2.5;if(rush&&cat==='P')w*=1.8;
+      w*=1+Math.max(0,50-S.meters[cat])/50; return w}));
+  }
+  return {id:tpl.id, title:tpl.t, emoji:tpl.e, dur:tpl.d, eff:{...tpl.eff}, tags:[...tpl.tags], cons:tpl.cons||null, req:tpl.req||null,
+    ttl:tpl.ttl||rand(48,96), uid:++S.uid, cat:catOf(tpl.eff), expiresAt:null, auto:!id&&Math.random()<.5};
+}
+// Half the pieces aren't yours to place: someone else puts them on your calendar.
+const WHO={C:'Prof. Hall',P:'Nationals HQ',S:'Kaylee',B:'Brayden',H:'Your mom'};
+function imposeCard(c){
+  const t0=Math.ceil(S.t)+2, opts=[];
+  for(let s=t0;s<t0+24*4;s++){const d=Math.floor(s/24),h=s%24; if(h<8||h+c.dur>24) continue;
+    const r=canPlace(c,d,h); if(r.ok&&r.kind==='ok') opts.push([d,h])}
+  if(!opts.length){ if(c.req) missCard(c,'📌 No room for'); return }
+  const [d,h]=opts[Math.floor(Math.pow(Math.random(),1.6)*opts.length)];
+  const who=WHO[c.cat];
+  S.events.push(mkEvent({title:c.title, short:c.title.length>22?c.title.slice(0,20)+'…':c.title, emoji:c.emoji, dur:c.dur, eff:c.eff, tags:c.tags,
+    day:d, start:h, fixed:true, kind:'auto', cat:c.cat, who, skipEff:c.req?{...c.req}:{[c.cat]:-Math.round((c.eff[c.cat]||8)*.6)}}));
+  recompute(); renderEvents();
+  tone(196,.14,'square',.035,1.6);
+  toast(`📌 <b>${who}</b> put <b>${c.emoji} ${c.title}</b> on your calendar · ${DOWS[d%7]} ${fmtRange(h,c.dur)}`,3800);
+}
+// Give a piece its "must happen by" deadline once it's actually in play.
+function activate(c){
+  if(c.expiresAt!=null) return true;
+  c.spawnedAt=S.t; c.expiresAt=S.t+c.ttl*S.mods.ttlMult;
+  const f=earliestSlot(c); if(f==null) return false;
+  if(f>c.expiresAt-2) c.expiresAt=f+8;
+  return true;
+}
+function advancePiece(quiet){
+  for(let tries=0;tries<20;tries++){
+    while(S.queue.length<3) S.queue.push(makeCard());
+    const c=S.queue.shift();
+    if(c.auto){imposeCard(c);continue}
+    if(activate(c)){S.cur=c;break}
+  }
+  while(S.queue.length<3) S.queue.push(makeCard());
+  S.curTimerMax=S.curTimer=pieceTime(); S.holdUsed=false;
+  resetCursor();
+  if(!quiet) SFX.card();
+  renderInbox();
+}
+function resetCursor(){
+  S.cursor=null; const c=S.cur; if(!c) return;
+  const d0=Math.floor(S.t/24); let fallback=null;
+  for(let d=d0; d<d0+7*(S.mods.lookahead+1); d++){
+    for(let h=8;h+c.dur<=24;h++){const r=canPlace(c,d,h); if(r.ok&&r.kind!=='skip'){S.cursor={day:d,start:h};return} if(!fallback&&consOk(c,d,h)&&!isBreakDay(d)&&d*24+h>=S.t) fallback={day:d,start:h}}
+  }
+  S.cursor=fallback||{day:d0,start:Math.min(23-c.dur+1,Math.max(8,Math.ceil(S.t%24)))};
+}
+function missCard(c,why){
+  if(c.req){
+    const pen={};for(const m in c.req)pen[m]=c.req[m]*S.mods.missMult;
+    applyEff(pen); S.stats.miss++; SFX.miss();
+    toast(`😬 <b>${why||'Missed'}:</b> ${c.emoji} ${c.title} ${chips(pen)}`,4500);
+  } else { S.stats.declined++; if(why) toast(`${why}: ${c.emoji} ${c.title}`,2000); }
+}
+function trashCur(){
+  if(!S.cur) return; const c=S.cur;
+  if(c.req) missCard(c,'Declined'); else {S.stats.declined++; tone(400,.05,'sine',.02,.6)}
+  advancePiece(true);
+}
+function holdCur(){
+  if(!S.cur||S.holdUsed) {SFX.bad();return}
+  const c=S.cur;
+  if(S.hold){S.cur=S.hold;S.hold=c;S.curTimerMax=S.curTimer=pieceTime();resetCursor();renderInbox()}
+  else{S.hold=c;advancePiece(true)}
+  S.holdUsed=true; tone(660,.06,'triangle',.04,.8); renderInbox();
+}
+const inPlay=c=>c&&(c===S.cur||c===S.hold);
+
+/* ---------- placing ---------- */
+function placeCard(c,day,start){
+  const r=canPlace(c,day,start); if(!r.ok){SFX.bad();toast('❌ '+r.reason,2200);return false}
+  S.events.push(mkEvent({title:c.title, emoji:c.emoji, dur:c.dur, eff:c.eff, tags:c.tags, cons:c.cons, req:c.req,
+    expiresAt:c.expiresAt, day, start, card:c, kind:'card', cat:c.cat}));
+  afterPlace(r);
+  if(c===S.hold){S.hold=null;renderInbox()} else advancePiece();
+  return true;
+}
+function afterPlace(r){
+  recompute(); renderEvents();
+  if(r.kind==='syn'){SFX.syn();toast(r.note,2600)}
+  else if(r.kind==='skip'){SFX.warn();toast(r.note,2600)}
+  else SFX.place();
+}
+function unschedule(e){
+  if(S.hold){toast('🫳 Hold slot is full — place or clear it first.',2200);SFX.bad();return false}
+  S.events=S.events.filter(x=>x!==e); recompute();
+  if(e.card){S.hold=e.card}
+  renderEvents(); renderInbox(); tone(440,.06,'sine',.03,.7); return true;
+}
+
+/* ---------- meters ---------- */
+function applyEff(eff,floats=true){
+  for(const m in eff){S.meters[m]=Math.max(0,Math.min(100,S.meters[m]+eff[m])); if(floats&&Math.abs(eff[m])>=.5) floatNum(m,eff[m])}
+}
+function floatNum(m,v){
+  const row=$('#m-'+m); if(!row) return;
+  const f=el('div','float',(v>0?'+':'')+Math.round(v)); f.style.color=v>0?MINFO[m].color:'#5f6368';
+  f.style.right=(8+Math.random()*30)+'px'; row.appendChild(f); setTimeout(()=>f.remove(),1400);
+  row.classList.remove('bump'); void row.offsetWidth; row.classList.add('bump');
+}
+
+/* =====================================================================
+   SIMULATION
+   ===================================================================== */
+function step(dh){
+  const dayEnd=Math.floor(S.t/24)*24+24;
+  let nt=S.t+dh, crossed=false;
+  if(nt>=dayEnd-1e-9){nt=dayEnd;crossed=true;dh=nt-S.t}
+  const t0=S.t, md=S.mods, sc=decayScale();
+  for(const m of M) S.meters[m]-=BASE_DECAY[m]*sc*md.decay[m]*dh;
+  for(const e of S.events){
+    if(e.done) continue; const as=absS(e), ae=absE(e); if(as>=nt) continue;
+    const f=(Math.min(nt,ae)-Math.max(t0,as))/e.dur;
+    if(f>0){const ef=effOf(e);for(const m in ef){const v=ef[m]*f;S.meters[m]+=v;e.applied[m]=(e.applied[m]||0)+v}}
+  }
+  for(const m of M) S.meters[m]=Math.max(0,Math.min(100,S.meters[m]));
+  S.t=nt;
+  // completions
+  for(const e of S.events){
+    if(!e.done && S.t>=absE(e)-1e-9){
+      e.done=true; S.stats.done++; if(e.skipped) S.stats.skip++; if(e.links.length&&e.mult>1) S.stats.syn++;
+      let any=false; for(const m in e.applied) if(Math.abs(e.applied[m])>=.5){floatNum(m,e.applied[m]);any=true}
+      if(any && e.kind==='card') SFX.done();
+    }
+  }
+  S.activeH+=dh;
+  if(S.activeH>=S.nextText){S.nextText+=rand(9,18); const [f,m]=TEXTS[Math.floor(Math.random()*TEXTS.length)]; toast(`<span class="from">💬 ${f}</span><br>${m}`,3200)}
+  // the falling piece
+  if(S.cur && !(drag&&drag.started&&drag.obj===S.cur)){
+    S.curTimer-=dh;
+    if(S.curTimer<=0||S.t>=S.cur.expiresAt){const c=S.cur; missCard(c,'⬇️ Dropped'); advancePiece(true)}
+  }
+  if(S.hold&&S.hold.expiresAt!=null&&S.t>=S.hold.expiresAt&&!(drag&&drag.obj===S.hold)){const c=S.hold;S.hold=null;missCard(c,'⌛ Held too long');renderInbox()}
+  if(S.cursor&&S.cursor.day*24+S.cursor.start<S.t) resetCursor();
+  // night
+  if(crossed){
+    checkPerfectDay(Math.floor(dayEnd/24)-1);
+    S.t=dayEnd+8;
+    S.meters.H=Math.min(100,S.meters.H+md.nightRegen);
+    onNewDay();
+  }
+  checkLow();
+  for(const m of M) if(S.meters[m]<=0){gameOver(m);return}
+}
+// Tetris "line clear": every hour from 9am–9pm booked (skipped lectures count).
+function bookedHours(day){
+  const evs=S.events.filter(e=>e.day===day); let n=0;
+  for(let h=PERFECT_H0;h<PERFECT_H1;h++) if(evs.some(e=>e.start<=h&&h<e.start+e.dur)) n++;
+  return n;
+}
+function checkPerfectDay(day){
+  if(isBreakDay(day)||bookedHours(day)<PERFECT_H1-PERFECT_H0) return;
+  const b=6*S.mods.perfectMult, eff={}; for(const m of M) eff[m]=b;
+  applyEff(eff); S.stats.perfect++;
+  [523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.14,'square',.035),i*70));
+  toast(`🧱 <b>PERFECT DAY!</b> ${longDate(day)} was booked solid. ${chips(eff)}`,4000);
+}
+function checkLow(){
+  for(const m of M){
+    const v=S.meters[m];
+    if(v<20&&!S.low[m]){S.low[m]=true;SFX.warn();toast(`⚠️ <b>${MINFO[m].emoji} ${MINFO[m].name}</b> is critical!`,3000)}
+    else if(v>26&&S.low[m]) S.low[m]=false;
+  }
+}
+function onNewDay(){
+  const day=Math.floor(S.t/24), w=Math.floor(day/7);
+  if(w!==S.curWeek){
+    const follow=S.viewWeek<=S.curWeek; S.curWeek=w;
+    for(let i=0;i<=S.mods.lookahead;i++) genWeek(w+i);
+    if(follow||S.viewWeek<w) S.viewWeek=w;
+    renderGrid();
+    if(!isBreakDay(day)) toast(`📅 New week. Time is moving faster (${(0.75/secPerHour()).toFixed(1)}×). Everything drains faster.`,3000);
+  }
+  renderHeader(); renderMini(); renderPastShade();
+}
+function checkMajors(){
+  for(const mj of MAJORS){
+    if(S.fired.has(mj.id)) continue;
+    if(S.t>=mj.day*24+8-1e-9){S.fired.add(mj.id); if(mj.win) winGame(); else showMajor(mj); return true}
+  }
+  return false;
+}
+
+let last=performance.now(), uiTick=0, drag=null;
+function frame(ts){
+  const dt=Math.min(.1,(ts-last)/1000); last=ts;
+  if(S && S.started && !S.paused && !S.over && !S.modal){
+    let gh=dt/secPerHour()*S.speed*(drag&&drag.started?.3:1);
+    while(gh>1e-6 && !S.modal && !S.over){const d=Math.min(gh,.1); step(d); gh-=d; if(checkMajors()) break}
+  }
+  if(S){
+    updateMeters(); updateNow();
+    uiTick+=dt; if(uiTick>.25){uiTick=0; renderEvents(); updateCountdowns(); if(drag&&drag.started&&drag.lastHit!==undefined) updatePreview(drag.lastHit)}
+  }
+  requestAnimationFrame(frame);
+}
+
+/* =====================================================================
+   RENDERING
+   ===================================================================== */
+function renderAll(){renderHeader();renderMini();renderMetersInit();renderPerks();renderGrid();renderInbox();renderSynList()}
+function renderHeader(){
+  const day=Math.floor(S.t/24), dt=dateOf(day), vw=dateOf(S.viewWeek*7), ve=dateOf(S.viewWeek*7+6);
+  $('#logoDay').textContent=dt.getDate();
+  $('#monthTitle').textContent= vw.getMonth()===ve.getMonth()? `${MONTHS[vw.getMonth()]} ${vw.getFullYear()}`
+    : `${MONTHS[vw.getMonth()].slice(0,3)} – ${MONTHS[ve.getMonth()].slice(0,3)} ${ve.getFullYear()}`;
+  $('#weekStat').textContent = day>=YEAR_END?'Summer ☀️':isBreakDay(day)?'Winter Break':`Week ${Math.min(33,playedWeek()+1)} of 33`;
+  const sp=.75/secPerHour(); const ss=$('#speedStat'); ss.textContent=`⏱ ${sp.toFixed(1)}× time`; ss.classList.toggle('hot',sp>2);
+  $('#prevBtn').disabled=S.viewWeek<=S.curWeek-1; $('#nextBtn').disabled=S.viewWeek>=S.curWeek+S.mods.lookahead;
+  $('#prevBtn').style.opacity=$('#prevBtn').disabled?.3:1; $('#nextBtn').style.opacity=$('#nextBtn').disabled?.3:1;
+}
+function renderMini(){
+  const day=Math.floor(S.t/24), dt=dateOf(day), y=dt.getFullYear(), mo=dt.getMonth();
+  const first=new Date(y,mo,1), startD=D(y,mo+1,1)-first.getDay();
+  const majDays=new Set(MAJORS.map(m=>m.day));
+  let h=`<div class="mini-h">${MONTHS[mo]} ${y}</div><div class="mini-g">`+['S','M','T','W','T','F','S'].map(x=>`<div class="dn">${x}</div>`).join('');
+  for(let i=0;i<42;i++){const d=startD+i, x=dateOf(d);
+    const cls=['d']; if(x.getMonth()!==mo)cls.push('other'); if(Math.floor(d/7)===S.viewWeek)cls.push('wk'); if(d===day)cls.push('today'); if(majDays.has(d))cls.push('maj');
+    h+=`<div class="${cls.join(' ')}">${x.getDate()}</div>`}
+  $('#mini').innerHTML=h+'</div>';
+}
+// Google-Calendar-style visibility toggles. Hidden categories still drain and still run — you just can't see them.
+const hiddenCats=new Set();
+function renderMetersInit(){
+  $('#meters').innerHTML=M.map(m=>`<div class="meter" id="m-${m}" title="Click to show/hide ${MINFO[m].name} events">
+    <div class="mrow"><span class="chk" style="--mc:${MINFO[m].color}">✓</span><span class="mname">${MINFO[m].emoji} ${MINFO[m].name}</span><span class="mval">0</span></div>
+    <div class="mbar"><div class="mfill" style="background:${MINFO[m].color}"></div></div><div class="mrate"></div></div>`).join('');
+  M.forEach(m=>{const row=$('#m-'+m); row.classList.toggle('off',hiddenCats.has(m));
+    row.querySelector('.mrow').onclick=()=>{hiddenCats.has(m)?hiddenCats.delete(m):hiddenCats.add(m); row.classList.toggle('off',hiddenCats.has(m)); renderEvents(); tone(900,.03,'sine',.02)}});
+}
+function updateMeters(){
+  const sc=decayScale();
+  for(const m of M){
+    const row=$('#m-'+m); if(!row) continue; const v=S.meters[m];
+    row.querySelector('.mval').textContent=Math.ceil(v);
+    row.querySelector('.mfill').style.width=v+'%';
+    row.querySelector('.mrate').textContent=`drains ${(BASE_DECAY[m]*sc*S.mods.decay[m]).toFixed(2)}/hr`;
+    row.classList.toggle('low',v<20);
+  }
+}
+function renderPerks(){
+  $('#perks').innerHTML=S.perks.length?S.perks.map(p=>`<div class="perk"><span class="pe">${p.e}</span><div>${p.n}<small>${p.d}</small></div></div>`).join('')
+    :'<div class="empty">None yet. Survive major events to earn perks.</div>';
+}
+function renderSynList(){
+  $('#synList .sl').innerHTML=SYN.map(s=>`<div class="sr"><b>${s.n}</b><span>#${s.a} + ${s.b.map(x=>'#'+x).join('/')}${s.m!==1?` · ${s.m>1?'+':''}${Math.round((s.m-1)*100)}%`:''}</span></div>`).join('')
+   +`<div class="sr"><b>Anything + 🎓 lecture</b><span>skips class (−📚)</span></div>`;
+}
+function renderGrid(){
+  const day=Math.floor(S.t/24);
+  let dh='<div class="tz">GMT-05</div>', ad='<div class="tz" style="align-self:center">all-day</div>';
+  for(let i=0;i<7;i++){
+    const d=S.viewWeek*7+i, x=dateOf(d);
+    dh+=`<div data-day="${d}" class="dh ${d===day?'today':''} ${d<day?'past':''}"><div class="dw">${DOW[i]}</div><div class="dd">${x.getDate()}</div><div class="fill"></div></div>`;
+    const bs=BANNERS.filter(b=>d>=b[0]&&d<=b[1]);
+    ad+=`<div class="adc">${bs.map(b=>`<div class="banner" style="background:${b[3]}" title="${b[2]}">${b[2]}</div>`).join('')}</div>`;
+  }
+  $('#dayHeads').innerHTML=dh; $('#allday').innerHTML=ad;
+  $('#gutter').innerHTML=rng(8,23).map(h=>`<div>${h===8?'':`<span>${fmtH(h).replace('am',' AM').replace('pm',' PM')}</span>`}</div>`).join('');
+  const cols=$('#cols'); cols.innerHTML='';
+  for(let i=0;i<7;i++){
+    const d=S.viewWeek*7+i, c=el('div','daycol'+(isBreakDay(d)?' brk':'')); c.dataset.day=d;
+    c.innerHTML='<div class="pastl"></div><div class="layer slots"></div><div class="layer evl"></div><div class="layer pv"></div>';
+    cols.appendChild(c);
+  }
+  renderPastShade(); renderEvents(); renderHeader(); renderMini();
+}
+function renderPastShade(){
+  document.querySelectorAll('.daycol').forEach(c=>{
+    const d=+c.dataset.day, ps=c.querySelector('.pastl'); const day0=d*24+8;
+    const frac=Math.max(0,Math.min(1,(S.t-day0)/16)); ps.style.height=(frac*100)+'%';
+  });
+}
+function renderEvents(){
+  // Which piece are we showing overlap hints for? Dragged > hovered > current.
+  const dragging=drag&&drag.started&&drag.src==='card';
+  const hl=dragging?drag.obj:(hoverCard||S.cur), strong=dragging||!!hoverCard;
+  document.querySelectorAll('.dh').forEach(h=>{const d=+h.dataset.day, f=h.querySelector('.fill'); if(!f||isBreakDay(d)) return;
+    const n=bookedHours(d), tot=PERFECT_H1-PERFECT_H0; f.textContent=n>=tot?'🧱 PERFECT':`${n}/${tot}h booked`; f.classList.toggle('full',n>=tot)});
+  document.querySelectorAll('.daycol').forEach(col=>{
+    const day=+col.dataset.day, layer=col.querySelector('.evl'); layer.innerHTML='';
+    const evs=S.events.filter(e=>e.day===day&&!hiddenCats.has(e.cat)).sort((a,b)=>(b.fixed-a.fixed)||(a.start-b.start)||(a.id-b.id));
+    evs.forEach(e=>e._lane=null);
+    evs.forEach((e,i)=>{const ov=evs.filter(o=>o!==e&&overlap(o,e)); e._half=ov.length>0;
+      const used=new Set(ov.filter(o=>evs.indexOf(o)<i).map(o=>o._lane)); e._lane=used.has(0)?1:0});
+    for(const e of evs){
+      const as=absS(e), started=S.t>=as, active=started&&!e.done;
+      const synOn=e.links.length>0, multi=synOn&&e.mult<1;
+      const cls=['ev']; if(e.done)cls.push('done'); if(active)cls.push('active'); if(e.skipped)cls.push('skipped');
+      if(synOn&&!multi)cls.push('syn'); if(multi)cls.push('multi'); const movable=canMove(e); if(movable)cls.push('movable');
+      if(e.kind==='auto')cls.push('auto');
+      const b=el('div',cls.join(' '));
+      b.style.top=`calc(${(e.start-8)/16*100}% + 1px)`; b.style.height=`calc(${e.dur/16*100}% - 2px)`;
+      b.style.left=e._half?(e._lane?'50%':'0'):'0'; b.style.width=e._half?'calc(50% - 3px)':'calc(100% - 8px)';
+      b.style.background=e.kind==='exam'?'#3f51b5':MINFO[e.cat].color;
+      const prog=active?Math.min(100,(S.t-as)/e.dur*100):0;
+      const extra=e.skipped?`SKIPPED ${chips(e.skipEff).replace(/<[^>]+>/g,'')}`:synOn?'✨ '+[...new Set(e.links)].join(', '):'';
+      let badge='';
+      if(hl&&!e.done&&S.t<absE(e)){
+        const f=findSyn(hl,e);
+        if(f){b.classList.add(f.s.m<1?'hl-multi':'hl-syn'); badge=`<div class="hlb">✨ ${f.s.n}</div>`}
+        else if(e.fixed&&!e.noSkip){b.classList.add('hl-skip'); if(strong) badge='<div class="hlb skip">skip?</div>'}
+        else if(strong) b.classList.add('hl-dim');
+      } else if(hl&&strong&&e.done) b.classList.add('hl-dim');
+      b.innerHTML=`<div class="ev-prog" style="height:${prog}%"></div><div class="ev-t">${e.emoji} ${e.title}</div>`+
+        `<div class="ev-s">${fmtRange(e.start,e.dur)}${e.kind==='auto'?' · 📌 '+e.who:e.fixed?' · 🔒':''}</div>`+(extra?`<div class="ev-x">${extra}</div>`:'')+badge;
+      b.addEventListener('pointerdown',ev=>{ev.stopPropagation(); onPointerDown(ev,'placed',e,b)});
+      layer.appendChild(b);
+    }
+  });
+  if(!(drag&&drag.started)) drawCursor();
+}
+// Keyboard "ghost piece": where Space would drop the current piece.
+function drawCursor(){
+  document.querySelectorAll('.pv').forEach(p=>p.innerHTML='');
+  const c=S.cur; if(!c) {document.querySelectorAll('.slots').forEach(p=>p.innerHTML='');return}
+  drawSlots(c);
+  if(!S.cursor) return;
+  const col=document.querySelector(`.daycol[data-day="${S.cursor.day}"]`); if(!col) return;
+  drawPreview(c,{day:S.cursor.day,start:S.cursor.start,col},true);
+}
+function moveCursor(dd,dh){
+  if(!S.cur) return; if(!S.cursor) resetCursor(); if(!S.cursor) return;
+  let {day,start}=S.cursor; day+=dd; start+=dh;
+  start=Math.max(8,Math.min(24-S.cur.dur,start));
+  const d0=Math.floor(S.t/24); day=Math.max(d0,Math.min((S.curWeek+S.mods.lookahead)*7+6,day));
+  S.cursor={day,start};
+  const w=Math.floor(day/7); if(w!==S.viewWeek){S.viewWeek=w;renderGrid()} else renderEvents();
+  tone(1200,.02,'sine',.015);
+}
+function dropAtCursor(){
+  if(!S.cur||!S.cursor) return;
+  if(Math.floor(S.cursor.day/7)!==S.viewWeek){S.viewWeek=Math.floor(S.cursor.day/7);renderGrid()}
+  placeCard(S.cur,S.cursor.day,S.cursor.start);
+}
+function updateNow(){
+  document.querySelectorAll('.nowline').forEach(n=>n.remove());
+  const day=Math.floor(S.t/24), h=S.t-day*24;
+  const col=document.querySelector(`.daycol[data-day="${day}"]`);
+  if(col&&h>=8){const n=el('div','nowline');n.style.top=((h-8)/16*100)+'%';col.appendChild(n); const ps=col.querySelector('.pastl'); ps.style.height=((h-8)/16*100)+'%'}
+}
+let lastCurUid=null, hoverCard=null;
+const shapeHtml=c=>`<div class="shape">${'<i></i>'.repeat(c.dur)}</div>`;
+function pieceEl(c,mode){
+  const d=el('div',`card piece ${mode}`); d.dataset.uid=c.uid; d.style.setProperty('--cc',MINFO[c.cat].color);
+  if(mode==='cur'&&c.uid!==lastCurUid){d.classList.add('new');lastCurUid=c.uid}
+  const req=c.req?`<span class="badge">REQUIRED · drop = ${Object.entries(c.req).map(([m,v])=>v+MINFO[m].emoji).join(' ')}</span>`:'';
+  if(mode==='next'){
+    if(c.auto) d.classList.add('autoq');
+    d.innerHTML=`${shapeHtml(c)}<div class="pc-body">${c.auto?`<div class="autob">📌 ${WHO[c.cat]} will schedule this for you</div>`:''}<div class="c-top"><span class="c-emo">${c.emoji}</span><span class="c-title">${c.title}</span></div>
+      <div class="c-chips" style="margin-left:0">${chips(c.eff)}</div></div>`;
+    return d;
+  }
+  d.innerHTML=`${shapeHtml(c)}<div class="pc-body">
+    <div class="c-top"><span class="c-emo">${c.emoji}</span><span class="c-title">${c.title}</span></div>
+    <div class="c-meta">🕒 ${c.dur} hr${c.dur>1?'s':''}${c.cons?' · <b>'+consText(c.cons)+'</b>':''}</div>
+    <div class="c-chips">${chips(c.eff)}</div>
+    <div class="pairs">${pairsHtml(c.tags)}</div>
+    <div class="c-foot">${req}<span class="cd"></span></div>
+    ${mode==='cur'?'<div class="fall"><div></div><span>⬇️ drops in</span></div>':''}</div>`;
+  d.addEventListener('pointerdown',ev=>onPointerDown(ev,'card',c,d));
+  d.addEventListener('pointerenter',()=>{if(!drag){hoverCard=c;renderEvents()}});
+  d.addEventListener('pointerleave',()=>{if(hoverCard===c){hoverCard=null;renderEvents()}});
+  return d;
+}
+function renderInbox(){
+  const box=$('#inbox'); box.innerHTML='';
+  if(hoverCard&&!inPlay(hoverCard)) hoverCard=null;
+  const now=el('div','slotlbl','<span>NOW · drag it or use the keyboard</span>'); box.appendChild(now);
+  if(S.cur) box.appendChild(pieceEl(S.cur,'cur'));
+  const acts=el('div','pacts',`<button class="btn sm" id="holdBtn" ${S.holdUsed?'disabled':''}>🫳 Hold <span class="kbd">C</span></button><button class="btn sm" id="trashBtn">🗑️ Decline <span class="kbd">X</span></button>`);
+  box.appendChild(acts);
+  acts.querySelector('#holdBtn').onclick=holdCur; acts.querySelector('#trashBtn').onclick=trashCur;
+  box.appendChild(el('div','slotlbl','<span>HOLD</span>'));
+  if(S.hold) box.appendChild(pieceEl(S.hold,'hold'));
+  else box.appendChild(el('div','holdempty','Empty — press <span class="kbd">C</span> to save the current piece for later'));
+  box.appendChild(el('div','slotlbl','<span>NEXT</span>'));
+  S.queue.forEach(c=>box.appendChild(pieceEl(c,'next')));
+  updateCountdowns(); renderEvents();
+}
+function updateCountdowns(){
+  for(const d of document.querySelectorAll('#inbox .card:not(.next)')){
+    const c=[S.cur,S.hold].find(x=>x&&x.uid==d.dataset.uid); if(!c) continue;
+    const left=c.expiresAt-S.t;
+    d.querySelector('.cd').textContent='must happen within '+fmtLeft(Math.max(0,left));
+    if(c===S.cur){
+      const f=Math.max(0,S.curTimer/S.curTimerMax), bar=d.querySelector('.fall div');
+      bar.style.width=(f*100)+'%'; bar.style.background=f<.3?'#d93025':f<.6?'#f9ab00':'#34a853';
+      d.classList.toggle('urgent',f<.3);
+    }
+  }
+}
+
+/* ---------- toasts / popover ---------- */
+function toast(html,ms=3000){
+  const box=$('#toasts'); const t=el('div','toast',html); box.appendChild(t);
+  while(box.children.length>4) box.firstChild.remove();
+  setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),300)},ms);
+}
+function showPop(e,x,y){
+  const p=$('#pop'), started=S.t>=absS(e);
+  const ef=effOf(e);
+  p.innerHTML=`<div class="pop-h"><span class="sq" style="background:${MINFO[e.cat].color}"></span><div style="flex:1"><div class="pop-t">${e.emoji} ${e.title}</div>
+    <div class="pop-d">${longDate(e.day)} · ${fmtRange(e.start,e.dur)}</div></div><button class="c-x" id="popX">×</button></div>
+    <div class="pop-row">${e.skipped?'<b>Skipped:</b>':'Expected:'} ${chips(ef)}</div>
+    ${e.links.length?`<div class="pop-row">✨ ${[...new Set(e.links)].join(', ')} (${e.mult>1?'+':''}${Math.round((e.mult-1)*100)}%)</div>`:''}
+    <div class="pop-row" style="color:#70757a;font-size:12px">${e.tags.map(t=>'#'+t).join(' ')}${e.kind==='auto'?` · 📌 ${e.who} scheduled this. Drag it to reschedule (${chips({[e.cat]:-MOVE_COST})}), stack a compatible piece on it, or drop anything else on it to skip (${chips(e.skipEff)})`:e.fixed?(e.noSkip?' · 🔒 cannot be skipped':' · 🔒 fixed — drop something on it to skip'):''}</div>
+    ${!e.fixed&&!started?`<div class="pop-row" style="color:#70757a;font-size:12px">Drag it anywhere to move it.</div><div class="pop-act"><button class="btn" id="popUn">↩ Unschedule (to Hold)</button></div>`:''}`;
+  p.classList.remove('hidden');
+  const r=p.getBoundingClientRect(); p.style.left=Math.min(window.innerWidth-r.width-12,x+12)+'px'; p.style.top=Math.min(window.innerHeight-r.height-12,y-20)+'px';
+  $('#popX').onclick=hidePop; const u=$('#popUn'); if(u) u.onclick=()=>{hidePop();unschedule(e)};
+}
+const hidePop=()=>$('#pop').classList.add('hidden');
+document.addEventListener('pointerdown',e=>{if(!$('#pop').contains(e.target)) hidePop()});
+
+/* =====================================================================
+   DRAG & DROP
+   ===================================================================== */
+// Your own pieces move freely until they start; 📌 auto events can be rescheduled for a small cost; lectures/chapter/exams are locked.
+const MOVE_COST=4;
+const canMove=e=>S.t<absS(e)&&(!e.fixed||e.kind==='auto');
+function onPointerDown(ev,src,obj,elm){
+  if(ev.button!==0||S.over||S.modal) return;
+  const movable= src==='card' || canMove(obj);
+  let grab=0;
+  if(src==='placed'){const r=elm.getBoundingClientRect(); grab=Math.floor((ev.clientY-r.top)/r.height*obj.dur)}
+  drag={src,obj,elm,movable,x0:ev.clientX,y0:ev.clientY,started:false,grab};
+  window.addEventListener('pointermove',onMove); window.addEventListener('pointerup',onUp,{once:true});
+}
+function onMove(ev){
+  if(!drag) return;
+  if(!drag.started){ if(!drag.movable||Math.hypot(ev.clientX-drag.x0,ev.clientY-drag.y0)<5) return; beginDrag() }
+  const g=$('#ghost'); g.style.transform=`translate(${ev.clientX+12}px,${ev.clientY+8}px)`;
+  const hit=hitGrid(ev.clientX,ev.clientY); drag.lastHit=hit; drag.x=ev.clientX; drag.y=ev.clientY;
+  g.style.opacity=hit?0:1;
+  const r=$('#right').getBoundingClientRect(); drag.overInbox=ev.clientX>=r.left&&drag.src==='placed';
+  $('#right').classList.toggle('dropzone',drag.overInbox);
+  updatePreview(hit);
+}
+function beginDrag(){
+  drag.started=true; hidePop(); document.body.classList.add('dragging');
+  const o=drag.obj;
+  if(drag.src==='placed'){drag.orig={day:o.day,start:o.start}; S.events=S.events.filter(x=>x!==o); recompute(); renderEvents()}
+  else drag.elm.classList.add('lifted');
+  const g=$('#ghost'); g.classList.remove('hidden'); g.style.setProperty('--cc',MINFO[o.cat].color);
+  g.textContent=`${o.emoji} ${o.title} · ${o.dur}h`;
+  hoverCard=null; renderEvents(); drawSlots(o);
+}
+function hitGrid(x,y){
+  for(const col of document.querySelectorAll('.daycol')){
+    const r=col.getBoundingClientRect();
+    if(x>=r.left&&x<r.right&&y>=r.top&&y<r.bottom){
+      const hf=8+(y-r.top)/r.height*16; let st=Math.floor(hf)-drag.grab;
+      st=Math.max(8,Math.min(24-drag.obj.dur,st));
+      return {day:+col.dataset.day,start:st,col};
+    }
+  }
+  return null;
+}
+function drawSlots(obj){
+  document.querySelectorAll('.daycol').forEach(col=>{
+    const lay=col.querySelector('.slots'); lay.innerHTML=''; const day=+col.dataset.day;
+    for(let h=8;h+obj.dur<=24;h++){
+      const r=canPlace(obj,day,h); if(!r.ok||(obj.kind==='auto'&&r.kind==='skip')) continue;
+      const s=el('div','slot'+(r.kind!=='ok'?' '+r.kind:'')); s.style.top=((h-8)/16*100)+'%'; s.style.height=`calc(${100/16}% - 1px)`; lay.appendChild(s);
+    }
+  });
+}
+function updatePreview(hit){
+  document.querySelectorAll('.pv').forEach(p=>p.innerHTML='');
+  if(!drag||!drag.started) return;
+  drawSlots(drag.obj);
+  if(!hit) return;
+  drawPreview(drag.obj,hit,false);
+}
+function drawPreview(o,hit,isCursor){
+  const r=canPlace(o,hit.day,hit.start);
+  const pv=hit.col.querySelector('.pv');
+  const b=el('div','ev '+(isCursor?'cursor':'preview')+(r.ok?'':' bad')); b.style.background=MINFO[o.cat].color;
+  b.style.top=((hit.start-8)/16*100)+'%'; b.style.height=`calc(${o.dur/16*100}% - 2px)`; b.style.left='0'; b.style.width='calc(100% - 4px)';
+  b.innerHTML=`<div class="ev-t">${o.emoji} ${o.title}</div><div class="ev-s">${fmtRange(hit.start,o.dur)}</div>`;
+  pv.appendChild(b);
+  const lab=el('div','pvlabel '+(r.ok?r.kind:''), (r.ok?(r.note||(isCursor?'Space to place':'✓ Drop to schedule')):'❌ '+r.reason));
+  if(isCursor) lab.style.opacity=.85;
+  const below=hit.start+o.dur<=21; lab.style.top=below?`calc(${(hit.start+o.dur-8)/16*100}% + 2px)`:'auto';
+  if(!below) lab.style.bottom=`calc(${(24-hit.start)/16*100}% + 2px)`;
+  pv.appendChild(lab);
+}
+function endDragVisuals(){
+  document.body.classList.remove('dragging'); $('#ghost').classList.add('hidden'); $('#right').classList.remove('dropzone');
+  document.querySelectorAll('.pv,.slots').forEach(p=>p.innerHTML='');
+}
+function onUp(ev){
+  window.removeEventListener('pointermove',onMove);
+  const d=drag; drag=null; if(!d) return;
+  if(!d.started){ if(d.src==='placed') showPop(d.obj,ev.clientX,ev.clientY); return }
+  endDragVisuals();
+  if(d.src==='card'){
+    d.elm.classList.remove('lifted');
+    if(!inPlay(d.obj)){toast('⬇️ That piece dropped mid-drag.');renderEvents();return}
+    if(d.lastHit) placeCard(d.obj,d.lastHit.day,d.lastHit.start); else renderEvents();
+  } else {
+    const e=d.obj;
+    const isAuto=e.kind==='auto';
+    if(d.overInbox){e.day=d.orig.day;e.start=d.orig.start;S.events.push(e);
+      if(isAuto){SFX.bad();toast(`📌 You can't unschedule ${e.who}. You can only reschedule.`,2400);recompute();renderEvents();return}
+      if(!unschedule(e)){recompute();renderEvents()}return}
+    let r=d.lastHit?canPlace(e,d.lastHit.day,d.lastHit.start):{ok:false};
+    if(r.ok&&isAuto&&r.kind==='skip') r={ok:false,reason:"Can't double-book two locked events"};
+    const same=d.lastHit&&d.lastHit.day===d.orig.day&&d.lastHit.start===d.orig.start;
+    if(r.ok&&same){S.events.push(e);recompute();renderEvents()}
+    else if(r.ok){e.day=d.lastHit.day;e.start=d.lastHit.start;S.events.push(e);afterPlace(r);
+      if(isAuto){applyEff({[e.cat]:-MOVE_COST});toast(`😤 <b>${e.who}</b> noticed you moved it. ${chips({[e.cat]:-MOVE_COST})}`,2600)}}
+    else{ if(d.lastHit){SFX.bad();toast('❌ '+r.reason,2200)} e.day=d.orig.day;e.start=d.orig.start;S.events.push(e);recompute();renderEvents() }
+  }
+}
+
+/* =====================================================================
+   MAJOR EVENTS / DIALOGS
+   ===================================================================== */
+function openDlg(html,cls=''){const o=$('#overlay');o.innerHTML=`<div class="dlg ${cls}">${html}</div>`;o.classList.remove('hidden')}
+function closeDlg(){$('#overlay').classList.add('hidden');$('#overlay').innerHTML=''}
+function showMajor(mj){
+  S.modal=true; SFX.major(); hidePop();
+  openDlg(`<div class="band" style="background:${mj.color}"></div><div class="dlg-b">
+    <h2>${mj.title}</h2><div class="when">📅 ${longDate(mj.day)} · All day</div><p>${mj.text}</p>
+    <div id="chs">${mj.choices.map((c,i)=>`<button class="choice" data-i="${i}">${c.label}<div class="chips">${c.gamble?'<span class="chip neg">🎲 ???</span>':chips(c.eff)}</div></button>`).join('')}</div></div>`);
+  document.querySelectorAll('#chs .choice').forEach(b=>b.onclick=()=>{
+    const c=mj.choices[+b.dataset.i]; let eff=c.eff, msg='';
+    if(c.gamble){const g=c.gamble[Math.random()<.5?0:1]; eff=g.eff; msg=g.msg}
+    applyEff(eff); if(c.spawn){S.queue.unshift(...c.spawn.map(makeCard)); S.queue.length=Math.min(S.queue.length,5); renderInbox()}
+    const out=(msg?msg+' ':'')+chips(eff);
+    if(mj.perk) showPerkPick(mj,out); else {closeDlg(); finishMajor(mj); if(out.trim()) toast(`${mj.title}: ${out}`,3500)}
+  });
+}
+function showPerkPick(mj,outcome){
+  const owned=new Set(S.perks.map(p=>p.id)); const opts=shuffle(PERKS.filter(p=>!owned.has(p.id))).slice(0,3);
+  if(!opts.length){closeDlg();finishMajor(mj);return}
+  openDlg(`<div class="band" style="background:${mj.color}"></div><div class="dlg-b">
+    <h2>Choose a perk</h2><div class="when">Roguelike rules: it lasts the whole year.</div>
+    ${outcome&&outcome.trim()?`<div class="outcome">${outcome}</div>`:''}
+    <div class="perks3">${opts.map((p,i)=>`<div class="pcard" data-i="${i}"><div class="pe">${p.e}</div><b>${p.n}</b><span>${p.d}</span></div>`).join('')}</div></div>`,'wide');
+  document.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>{
+    const p=opts[+b.dataset.i]; S.perks.push(p); p.f(S.mods); recompute(); tone(988,.15,'triangle',.05);
+    if(p.id==='planner') genWeek(S.curWeek+2);
+    renderPerks(); closeDlg(); finishMajor(mj);
+  });
+}
+function finishMajor(mj){
+  if(mj.after==='winter'){
+    S.t=SPRING_START*24+8; S.curWeek=Math.floor(SPRING_START/7)-1; S.viewWeek=S.curWeek;
+    S.hold=null; S.queue=[]; onNewDay(); advancePiece(true);
+    toast('🌸 Spring semester. New classes, same you. Brayden got a mustache.',4000);
+  }
+  S.modal=false; renderGrid(); renderInbox(); last=performance.now();
+}
+function statsHtml(){
+  const st=S.stats;
+  return `<div class="stats"><div class="stat"><b>${Math.floor(S.t/24)}</b><span>days survived</span></div><div class="stat"><b>${st.done}</b><span>events attended</span></div>
+    <div class="stat"><b>${st.syn}</b><span>synergies</span></div><div class="stat"><b>${st.perfect}</b><span>perfect days 🧱</span></div></div>`;
+}
+function gameOver(m){
+  S.over=true; SFX.lose(); hidePop(); const L=LOSE[m];
+  openDlg(`<div class="band" style="background:${MINFO[m].color}"></div><div class="dlg-b"><div class="big-emoji">${L.e}</div>
+    <h2 style="text-align:center">${L.t}</h2><div class="when" style="justify-content:center">${longDate(Math.floor(S.t/24))} · Week ${playedWeek()+1} of 33</div>
+    <p style="text-align:center">${L.x}</p>${statsHtml()}
+    <div style="text-align:center;margin-top:8px"><button class="btn primary" id="again">Run for president again</button></div></div>`);
+  $('#again').onclick=()=>{closeDlg();newGame();S.started=true};
+}
+function winGame(){
+  S.over=true; SFX.major();
+  const low=M.reduce((a,b)=>S.meters[a]<S.meters[b]?a:b);
+  openDlg(`<div class="band" style="background:linear-gradient(90deg,#039be5,#8e24aa,#e67c73,#d50000,#33b679)"></div><div class="dlg-b"><div class="big-emoji">🎓👑</div>
+    <h2 style="text-align:center">YOU SURVIVED THE YEAR</h2><p style="text-align:center">The chapter gave you a framed composite photo and a standing ovation. Ashley clapped, slowly.
+    Your weakest calendar was ${MINFO[low].emoji} ${MINFO[low].name} at ${Math.round(S.meters[low])}. Brayden says he's "proud of u."</p>${statsHtml()}
+    <div style="text-align:center;margin-top:8px"><button class="btn primary" id="again">Do it all again</button></div></div>`);
+  $('#again').onclick=()=>{closeDlg();newGame();S.started=true};
+}
+function helpHtml(start){
+  return `<div class="band" style="background:linear-gradient(90deg,#039be5,#8e24aa,#e67c73,#d50000,#33b679)"></div><div class="dlg-b">
+    <h2>${start?'Sorority President Simulator 👑':'How to play'}</h2><div class="when">Fall 2026 – Spring 2027 · one academic year</div>
+    <div class="hgoal">Keep all <b>5 calendars</b> above <b>0</b> for one year. They drain faster as it goes.</div>
+    <div class="hrows">
+      <div><i>🧩</i><b>Place the NOW piece</b><span>before its timer drops it · green = legal spot</span></div>
+      <div><i>📌</i><b>Some pieces get forced on you</b><span>Brayden, Nationals, profs lock them in · plan around them</span></div>
+      <div><i>⏳</i><b>Events pay out while they happen</b><span>some only fit certain days or times</span></div>
+      <div><i>✨</i><b>Stack for synergy</b><span>matching events <em class="hgold">glow gold</em> · stacking on a 🎓 lecture skips class</span></div>
+      <div><i>🧱</i><b>Fill 9am–9pm = Perfect Day</b><span>bonus to every calendar</span></div>
+      <div><i>🔒</i><b>Classes, meetings, exams are fixed</b><span>major events pause time and give perks</span></div>
+    </div>
+    <div class="hkeys">
+      <div><span class="kbd">Drag</span> or <span class="kbd">←↑↓→</span><span class="kbd">Space</span> place</div>
+      <div><span class="kbd">C</span> hold <small>(once)</small></div>
+      <div><span class="kbd">X</span> decline <small>(REQUIRED hurts)</small></div>
+      <div><span class="kbd">P</span> pause</div>
+      <div><span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> speed</div>
+      <div><span class="kbd">[</span><span class="kbd">]</span> change week</div>
+    </div>
+    <div style="text-align:right;margin-top:12px"><button class="btn primary" id="helpGo">${start?'Accept the crown 👑':'Back to it'}</button></div></div>`;
+}
+
+/* =====================================================================
+   CONTROLS
+   ===================================================================== */
+function setSpeedUI(){document.querySelectorAll('#speedSeg button').forEach(b=>b.classList.toggle('on',S.paused?b.dataset.sp==='0':+b.dataset.sp===S.speed&&!S.paused))}
+function setSpeed(sp){if(sp===0)S.paused=!S.paused;else{S.speed=sp;S.paused=false}setSpeedUI()}
+document.querySelectorAll('#speedSeg button').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.sp));
+$('#prevBtn').onclick=()=>{if(S.viewWeek>S.curWeek-1){S.viewWeek--;renderGrid()}};
+$('#nextBtn').onclick=()=>{if(S.viewWeek<S.curWeek+S.mods.lookahead){S.viewWeek++;renderGrid()}};
+$('#todayBtn').onclick=()=>{S.viewWeek=S.curWeek;renderGrid()};
+$('#muteBtn').onclick=()=>{muted=!muted;$('#muteBtn').textContent=muted?'🔇':'🔊'};
+$('#createBtn').onclick=()=>toast('lol. You don\'t create events. Events happen <i>to</i> you. 💅',2800);
+$('#menuBtn').onclick=()=>{if(S.over)return;const was=S.modal;S.modal=true;openDlg(helpHtml(false));$('#helpGo').onclick=()=>{closeDlg();S.modal=was;last=performance.now()}};
+document.addEventListener('keydown',e=>{
+  if(!S||!S.started||S.over||(S.modal&&!$('#overlay').classList.contains('hidden')&&e.key!=='Escape')) return;
+  const k=e.key.toLowerCase();
+  if(e.key==='Escape'||k==='p'){e.preventDefault();setSpeed(0);return}
+  if(S.paused&&e.code!=='Space'&&!e.key.startsWith('Arrow')&&!'123[]t'.includes(k)) return;
+  if(e.code==='Space'||e.key==='Enter'){e.preventDefault();dropAtCursor()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();moveCursor(-1,0)} else if(e.key==='ArrowRight'){e.preventDefault();moveCursor(1,0)}
+  else if(e.key==='ArrowUp'){e.preventDefault();moveCursor(0,-1)} else if(e.key==='ArrowDown'){e.preventDefault();moveCursor(0,1)}
+  else if(k==='c'||e.key==='Shift')holdCur(); else if(k==='x'||e.key==='Backspace')trashCur();
+  else if(e.key==='1')setSpeed(1); else if(e.key==='2')setSpeed(2); else if(e.key==='3')setSpeed(3);
+  else if(e.key==='[')$('#prevBtn').click(); else if(e.key===']')$('#nextBtn').click();
+  else if(k==='t')$('#todayBtn').click();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&S.started&&!S.paused){S.paused=true;setSpeedUI()}});
+
+/* ---------- boot ---------- */
+newGame();
+openDlg(helpHtml(true));
+$('#helpGo').onclick=()=>{closeDlg();S.started=true;last=performance.now()};
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

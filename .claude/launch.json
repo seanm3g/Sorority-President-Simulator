@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "game",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["serve.py", "8800"],
+      "port": 8800,
+      "autoPort": false
+    }
+  ]
+}
