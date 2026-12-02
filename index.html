@@ -908,6 +908,11 @@ const DUTYG=[
  {msg:'Someone live-tweeted the whole thing. It\'s getting traction.',o:[['Lean into it',{S:4},{st:'viral'}],['Ask them to delete it',{P:2,S:-2},{st:'whispers'}]]},
 ];
 const isDuty=df=>!!(df&&(df.pres||df.fall||DUTYQ[df.id]&&!df.skip&&df.tags&&df.tags.includes('chap')));
+/* 📈 decisions unfold over the run: weekly chapter duties past the unlock line still happen,
+   but "quietly" (no pop-up). Week 1 → 3 of them decide, +2 a week, all 11 by week 5. */
+const DUTY_UNLOCK=['chm','execb','officer','agenda','committee','budget','ritual','panhel','natreport','alum','philcomm'];
+const loudDuties=w=>Math.min(DUTY_UNLOCK.length,1+2*w);
+const decides=e=>!!(e&&e.fixed&&!e.quiet&&isDuty(e.def));
 /* status instances: {uid,id,from (absolute hour it started),until (last day index it lasts)} */
 let STU=1;
 function stActive(d,T,only){return (S.statuses||[]).filter(s=>T>=s.from&&d<=s.until&&(!only||only(s)));}
@@ -1150,11 +1155,12 @@ function placeInvite(o,minDay,src){
 function setupWeek(){
  const w=S.week,boss=BOSSES[w],t=S.node.type;
  S.fixed=[];S.placed={};S.fxi=0;S.day=0;FLT.asof=null;
- const addF=(def,day,start,inv=false)=>S.fixed.push({i:S.fxi++,def,day,start,inv,src:'base',at:0});
+ const addF=(def,day,start,inv=false,quiet=false)=>S.fixed.push({i:S.fxi++,def,day,start,inv,src:'base',at:0,quiet});
+ const quietDuty=id=>{const k=DUTY_UNLOCK.indexOf(id);return k>=loudDuties(w);};
  const bossFx=boss&&boss.fixed?boss.fixed:[];
  for(const [id,d,h] of TEMPLATE){const def=FIX[id];if(boss&&boss.noLec&&def.tags.includes('study'))continue;
   if(bossFx.some(([b,bd,bh])=>bd===d&&h<bh+FIX[b].dur&&bh<h+def.dur))continue;
-  if(free(d,h,def.dur,S.fixed))addF(def,d,h);}
+  if(free(d,h,def.dur,S.fixed))addF(def,d,h,false,quietDuty(id));}
  bossFx.forEach(([id,d,h])=>addF(FIX[id],d,h));
  S.pendingFixed.forEach(([id,d,h])=>{if(free(d,h,FIX[id].dur,S.fixed))addF(FIX[id],d,h);});S.pendingFixed=[];
  S.statuses=[];
@@ -1164,7 +1170,8 @@ function setupWeek(){
  const nInv=t==='R'?4:Math.min(12,7+Math.floor(w/3)+(t==='E'?2:0));
  let added=0;for(const o of shuffle([...OBLIG])){if(added>=nInv)break;if(placeInvite(o,0,'inv'))added++;}
  // 👑 extra required president duties (more every week)
- const nPres=(t==='R'?2:4+Math.floor(w/2)+(t==='E'?3:0)+(boss?2:0));
+ // none in week 1, +1 a week, catching up to the full count around week 9
+ const nPres=(t==='R'?Math.min(w-1,2):Math.min(w-1,4+Math.floor(w/2))+(t==='E'?3:0)+(boss?2:0));
  let pa=0;for(const o of shuffle(PRES.filter(p=>!PRES_WEEKLY.includes(p.id)))){if(pa>=nPres)break;if(placeInvite(o,0,'duty'))pa++;}
  // threats
  const th=[];
@@ -1191,7 +1198,7 @@ function addTmp(id){const c=mkTmp(id);S.hand.push(c);NEWU.add(c.uid);return c;}
 
 /* ================= placement ================= */
 function weekEvents(extra,excl){
- let ev=S.fixed.map(f=>({key:'f'+f.i,def:f.def,day:f.day,start:f.start,dur:f.def.dur,fixed:true,inv:f.inv,fi:f.i,src:f.src||'base',at:f.at||0}));
+ let ev=S.fixed.map(f=>({key:'f'+f.i,def:f.def,day:f.day,start:f.start,dur:f.def.dur,fixed:true,inv:f.inv,fi:f.i,src:f.src||'base',at:f.at||0,quiet:!!f.quiet}));
  for(const uid in S.placed){const p=S.placed[uid];const inst=instOf(+uid);if(!inst)continue;ev.push({key:'u'+uid,inst,def:CARDS[inst.id],day:p.day,start:p.start,dur:CARDS[inst.id].dur,src:'card',at:p.at||0});}
  if(extra){const j=ev.findIndex(e=>e.key===extra.key);if(j>=0)ev.splice(j,1);ev.push(extra);}
  if(excl)ev=ev.filter(e=>e.key!==excl);
@@ -1409,7 +1416,7 @@ function renderCal(){hideEvTip();
  for(const e of evs){
   const el=document.createElement('div');const df=e.def;const r=info[e.key];const past=e.day<S.day;
   const firedNow=play&&S.run.fired[e.key];
-  el.className='ev'+(e.fixed&&!e.inv?' fixed':'')+(e.inv?' inv':'')+(df.curse?' curse':'')+(r&&r.combo?' gold':'')+(r&&(r.clash||r.tired)?' red':'')+(r&&r.broke?' broke':'')+(past||firedNow?' fired':'')+(lane[e.key]>=0?' lane'+lane[e.key]:'')+(evGone(e)?' gone':evDim(df)||evFilt(e)?' dim':'')+(S.day>0&&e.at===S.day&&!past&&!(play&&S.run.fired[e.key])?' fresh':'')+(r&&r.fit?' fit':'')+(r&&r.mt&&!r.broke?(r.mt.m>1?' pairg':r.mt.m<1?' pairb':''):'')+(S.phase==='plan'&&!past&&movable(e)?' movable':'')+(e.fixed&&isDuty(df)&&!past&&!firedNow?' duty':'');
+  el.className='ev'+(e.fixed&&!e.inv?' fixed':'')+(e.inv?' inv':'')+(df.curse?' curse':'')+(r&&r.combo?' gold':'')+(r&&(r.clash||r.tired)?' red':'')+(r&&r.broke?' broke':'')+(past||firedNow?' fired':'')+(lane[e.key]>=0?' lane'+lane[e.key]:'')+(evGone(e)?' gone':evDim(df)||evFilt(e)?' dim':'')+(S.day>0&&e.at===S.day&&!past&&!(play&&S.run.fired[e.key])?' fresh':'')+(r&&r.fit?' fit':'')+(r&&r.mt&&!r.broke?(r.mt.m>1?' pairg':r.mt.m<1?' pairb':''):'')+(S.phase==='plan'&&!past&&movable(e)?' movable':'')+(decides(e)&&!past&&!firedNow?' duty':'');
   el.style.top=((e.start-H0)*RH+1)+'px';el.style.height=(e.dur*RH-3)+'px';el.style.setProperty('--c',colOf(df));
   el.dataset.key=e.key;
   const line2=r&&r.broke?`<div class="cl">💳 Declined: can't afford</div>`:r&&r.combo?`<div class="cb">✨ ${r.combo} ×1.5</div>`:r&&r.clash?`<div class="cl">${MOODS[r.before].e} ${r.clash} ×0.5</div>`:r&&r.tired?`<div class="cl">🪫 Exhausted ×0.5</div>`:'';
@@ -1632,7 +1639,7 @@ function slotHtml(e,r,past){
   if(r.arcNote==='awkward')h+=`<div class="sxs clashb"><div class="lb"><span>😬 Out of order</span></div><div class="who" style="margin:0">Story cards pay off when played in order.</div></div>`;
   if(r.arcNote==='finale')h+=`<div class="sxs combo"><div class="lb"><span>🎬 Story complete!</span></div></div>`;
   if(r.why&&r.why.length)h+=`<div class="bon">${r.why.map(x=>`<span>${x}</span>`).join('')}</div>`;}
- if(e.fixed&&isDuty(df))h+=`<div class="sxs feeds"><div class="lb"><span>🎲 Forces a decision</span></div><div class="who" style="margin:0">Every choice sticks you with a status, more required events, or worse.${df.fall?' (Fallout from an earlier decision.)':''}</div></div>`;
+ if(decides(e))h+=`<div class="sxs feeds"><div class="lb"><span>🎲 Forces a decision</span></div><div class="who" style="margin:0">Every choice sticks you with a status, more required events, or worse.${df.fall?' (Fallout from an earlier decision.)':''}</div></div>`;
  return h+'</div>';}
 function evPast(e){return e.day<S.day||(S.phase==='play'&&S.run&&S.run.fired[e.key]);}
 function showEvTip(e,ev){const t=$('#evtip');if(!t)return;const r=allInfo()[e.key];
@@ -1906,7 +1913,8 @@ const INTERRUPTS=[
 function rollInterrupts(t,w){
  const out=[];const pool=shuffle([...INTERRUPTS]);let k=0;
  for(let d=0;d<7;d++){
-  const n=t==='R'?rint(0,1):1+(Math.random()<.6?1:0)+(w>=4&&Math.random()<.45?1:0)+(w>=8&&Math.random()<.35?1:0)+(t==='E'||BOSSES[w]?1:0);
+  // week 1: ~40% of days get one · week 2: one a day · week 3+: up to two, more later
+  const n=t==='R'?rint(0,1):(w<=1?(Math.random()<.4?1:0):1)+(w>=3&&Math.random()<.6?1:0)+(w>=4&&Math.random()<.45?1:0)+(w>=8&&Math.random()<.35?1:0)+(t==='E'||BOSSES[w]?1:0);
   const hrs=[];for(let q=0;q<n;q++){let h,g=0;do{h=rint(9,21)+(Math.random()<.5?.5:0);g++;}while(g<30&&hrs.some(x=>Math.abs(x-h)<1.5));hrs.push(h);}
   hrs.sort((a,b)=>a-b).forEach(h=>{out.push({...pool[k%pool.length],t:d*24+h});k++;});
  }
@@ -2030,7 +2038,7 @@ function fire(it){
  if(it.def.id==='party'&&Math.random()<.35)got.push(addTmp('drama'));
  if(got.length){toast(`🃏 ${it.def.e} ${it.def.n} → ${got.map(c=>CARDS[c.id].e+' '+CARDS[c.id].n).join(', ')}`,'',2400);renderHand();}
  // 👑 required duties never just "happen": they force a decision with fallout
- if(it.key[0]==='f'&&isDuty(it.def)){R.paused=true;R.modal=true;showDuty(it);}
+ if(it.key[0]==='f'&&isDuty(it.def)&&!(S.fixed.find(f=>'f'+f.i===it.key)||{}).quiet){R.paused=true;R.modal=true;showDuty(it);}
 }
 /* ================= 🎲 duty fallout ================= */
 function pickDutyScenario(df){
@@ -2134,7 +2142,9 @@ function morning(){
  const n=DAYDRAW+(has('planner')?1:0);const got=drawCards(n,true);
  let inv='';
  for(let q=0;q<(Math.random()<.4?2:1);q++){const o=rnd(OBLIG.filter(o=>!S.fixed.some(f=>f.def.id===o.id)));if(o){const r=placeInvite(o,S.day,'inv');if(r)inv+=` ${o.skip?'📨':'📌'} ${o.e} ${o.n} (${DAYN[r.d]} ${fmtH(r.h)}).`;}}
- for(let q=0;q<1+(Math.random()<.5?1:0)+(S.week>=6&&Math.random()<.5?1:0);q++){const o=rnd(PRES.filter(o=>!S.fixed.some(f=>f.def.id===o.id&&f.day>=S.day)));if(o){const r=placeInvite(o,S.day,'duty');if(r)inv+=` 👑 ${o.e} ${o.n} (${DAYN[r.d]} ${fmtH(r.h)}).`;}}
+ // new morning duties ramp in: ~1 across week 1, ~2 in week 2, full rate (up to 3 a day) by week 7
+ const nMorn=(Math.random()<Math.min(1,.15*S.week)?1:0)+(S.week>=3&&Math.random()<.5?1:0)+(S.week>=6&&Math.random()<.5?1:0);
+ for(let q=0;q<nMorn;q++){const o=rnd(PRES.filter(o=>!S.fixed.some(f=>f.def.id===o.id&&f.day>=S.day)));if(o){const r=placeInvite(o,S.day,'duty');if(r)inv+=` 👑 ${o.e} ${o.n} (${DAYN[r.d]} ${fmtH(r.h)}).`;}}
  S.phase='plan';render();
  toast(`☀️ ${DAYL[S.day]}. Drew ${got.map(c=>CARDS[c.id].e).join(' ')||'nothing'}.${inv}`,'',4200);
 }
